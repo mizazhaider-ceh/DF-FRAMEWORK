@@ -1,0 +1,624 @@
+/* MIHx01 DF workbench, "crest" theme
+   neutral graphite, colours taken from the eagle crest:
+   crimson = brand and what is selected · gold = what you can act on / focus · silver = structure
+   green = verified. Body text is near-white; secondary text stays readable (#A9AEBA). */
+
+/* colours come from the theme (tui/app.py make_theme): $bg $surface $surface2 $edge $edge2 $ink $dim
+   $crimson $gold $silver $green $track $knob $sel-ink, in a dark and a light palette (Ctrl+T). */
+
+Screen {
+    background: $bg;
+    color: $ink;
+}
+
+/* ---------------------------------------------------------------- header bar */
+#seal {
+    dock: top;
+    height: 1;
+    background: #5A1A22;
+    color: #FFFFFF;
+}
+#seal.broken {
+    background: $crimson;
+    text-style: bold;
+}
+
+/* ---------------------------------------------------------------- layout */
+#body {
+    height: 1fr;
+}
+#sidebar {
+    width: 34;
+    height: 1fr;
+    background: $surface;
+}
+/* the draggable bar between menu and page: drag to resize, double-click to reset */
+#splitter {
+    width: 1;
+    height: 1fr;
+    background: $edge;
+}
+#splitter:hover {
+    background: $gold;
+}
+#splitter.-dragging {
+    background: $crimson;
+}
+#wordmark {
+    padding: 0 2;
+    margin: 1 0 1 0;
+    height: 2;
+}
+#nav {
+    height: 1fr;
+    background: $surface;
+    border: none;
+    padding: 0 1 1 1;
+}
+#nav > .option-list--option {
+    padding: 0 1;
+}
+#nav > .option-list--option-highlighted {
+    background: $crimson 30%;
+    color: $sel-ink;
+    text-style: bold;
+}
+#nav:focus > .option-list--option-highlighted {
+    background: $crimson;
+    color: #FFFFFF;
+    text-style: bold;
+}
+#nav > .option-list--option-hover {
+    background: $surface2;
+}
+#pages {
+    width: 1fr;
+    height: 1fr;
+}
+.page {
+    padding: 1 4 1 3;
+    height: 1fr;
+}
+
+/* ---------------------------------------------------------------- type */
+.page-title {
+    text-style: bold;
+    color: $ink;
+}
+.page-help {
+    color: $dim;
+    max-width: 96;
+    margin: 0 0 1 1;
+}
+.section-title {
+    text-style: bold;
+    color: $silver;
+    margin: 1 0 0 0;
+}
+.hint {
+    color: $dim;
+}
+
+/* ---------------------------------------------------------------- forms */
+.form {
+    height: auto;
+    max-width: 104;
+    padding: 1 2;
+    background: $surface;
+    border: round $edge;
+}
+.form:focus-within {
+    border: round $silver;
+}
+.form-title {
+    text-style: bold;
+    color: $ink;
+}
+.form-help {
+    color: $dim;
+    margin-bottom: 1;
+}
+.field {
+    height: auto;
+    margin-bottom: 1;
+    padding: 0 0 0 1;
+    border-left: outer $edge;
+}
+.field.required {
+    border-left: outer $crimson;
+}
+.field.optional {
+    border-left: outer $edge2;
+}
+.field:focus-within {
+    border-left: outer $gold;
+    background: $surface2 40%;
+}
+.guide {
+    height: auto;
+    margin-bottom: 1;
+}
+.guide-card {
+    width: 1fr;
+    height: auto;
+    padding: 0 1;
+    margin-right: 1;
+    background: $surface2;
+    border: round $edge;
+}
+.guide-card-title {
+    text-style: bold;
+}
+.gc-does .guide-card-title { color: $crimson; }
+.gc-need .guide-card-title { color: $gold; }
+.gc-get  .guide-card-title { color: $green; }
+.guide-card-body {
+    color: $ink2;
+}
+.form-section {
+    height: auto;
+    margin: 1 0 1 0;
+}
+.sec-dot {
+    width: 2;
+    color: $dim;
+}
+.sec-dot.req {
+    color: $crimson;
+}
+.sec-label {
+    width: auto;
+    color: $ink;
+    text-style: bold;
+}
+.sec-note {
+    width: auto;
+    padding-left: 2;
+    color: $dim;
+}
+.command-label {
+    margin-top: 1;
+    color: $dim;
+}
+.field Label, .field-label {
+    color: $ink;
+    text-style: bold;
+}
+.flag-text {
+    color: $ink;
+}
+.state {
+    color: $silver;
+    background: $edge;
+    text-style: bold;
+}
+.state.on {
+    color: $bg;
+    background: $green;
+}
+.field .hint {
+    margin-top: 0;
+}
+Input, Select, SelectionList, TextArea {
+    width: 100%;
+}
+Input {
+    height: 1;
+    border: none;
+    border-left: tall $edge;
+    padding: 0 1;
+    background: $surface2;
+}
+Input:focus {
+    border-left: tall $gold;
+    background: $edge;
+}
+Select {
+    height: auto;
+}
+Select > SelectCurrent {
+    height: 1;
+    border: none;
+    border-left: tall $edge;
+    padding: 0 1;
+    background: $surface2;
+}
+Select:focus > SelectCurrent {
+    border-left: tall $gold;
+    background: $edge;
+}
+Select > SelectOverlay {
+    border: round $gold;
+    background: $surface;
+}
+TextArea {
+    height: 3;
+    border: none;
+    border-left: tall $edge;
+    padding: 0 1;
+    background: $surface2;
+}
+TextArea:focus {
+    border-left: tall $gold;
+}
+SelectionList {
+    height: auto;
+    max-height: 8;
+    border: none;
+    border-left: tall $edge;
+    background: $surface2;
+}
+SelectionList:focus {
+    border-left: tall $gold;
+}
+PathField {
+    height: auto;
+}
+.pathrow {
+    height: auto;
+}
+.pathrow Input, .pathrow TextArea {
+    width: 1fr;
+}
+.pathrow .browse {
+    width: 12;
+    min-width: 12;
+    height: 1;
+    border: none;
+    margin-left: 1;
+    background: $silver 35%;
+    color: $ink;
+}
+.pathrow .browse:hover, .pathrow .browse:focus {
+    background: $silver;
+    color: $bg;
+}
+Switch {
+    width: auto;
+    height: 1;
+    border: none;
+    padding: 0;
+    background: $track;
+}
+Switch > .switch--slider {
+    color: $knob;
+    background: $track;
+}
+Switch.-on > .switch--slider {
+    color: $green;
+}
+Switch:focus {
+    background: $edge;
+}
+.field.flag {
+    height: 1;
+    margin-bottom: 1;
+}
+.field.flag .state {
+    width: 6;
+    margin-left: 1;
+}
+.flag-text {
+    width: 1fr;
+    padding-left: 1;
+}
+.command {
+    background: $bg;
+    color: $green;
+    padding: 0 1;
+    margin: 0 0 1 0;
+    border-left: tall $gold;
+}
+.command.incomplete {
+    color: $dim;
+    border-left: tall $edge;
+}
+
+/* ---------------------------------------------------------------- buttons */
+Button {
+    border: none;
+    height: 3;
+    min-width: 14;
+    background: $surface2;
+    color: $ink;
+    text-style: bold;
+}
+Button:hover {
+    background: $edge;
+}
+Button.-primary {
+    background: $crimson;
+    color: #FFFFFF;
+}
+Button.-primary:hover {
+    background: $gold;
+    color: $bg;
+}
+Button:focus {
+    text-style: bold underline;
+}
+.buttons {
+    height: auto;
+    margin-top: 1;
+}
+.buttons Button {
+    margin-right: 2;
+}
+
+/* ---------------------------------------------------------------- tables */
+DataTable {
+    height: auto;
+    max-height: 24;
+    background: $bg;
+}
+DataTable > .datatable--header {
+    background: $surface2;
+    color: $gold;
+    text-style: bold;
+}
+DataTable > .datatable--cursor {
+    background: $edge;
+}
+DataTable:focus > .datatable--cursor {
+    background: $crimson 40%;
+    color: $sel-ink;
+}
+
+TabbedContent {
+    height: auto;
+}
+TabPane {
+    padding: 1 0 0 0;
+}
+
+.filters {
+    height: 1;
+    margin-bottom: 1;
+}
+.filters Button, .buttons Button.compact {
+    height: 1;
+    border: none;
+    min-width: 9;
+}
+.filters Input {
+    width: 1fr;
+    margin-right: 1;
+}
+.filters Select {
+    width: 24;
+    margin-right: 1;
+}
+.filters Button {
+    margin-right: 1;
+}
+
+/* ---------------------------------------------------------------- findings */
+#fi-split {
+    height: auto;
+}
+#fi-table {
+    width: 3fr;
+    max-height: 30;
+}
+#fi-detail {
+    width: 2fr;
+    height: auto;
+    max-height: 30;
+    margin-left: 2;
+    padding: 1 2;
+    background: $surface;
+    border: round $silver;
+}
+
+/* ---------------------------------------------------------------- overview */
+#ov-head {
+    margin-bottom: 1;
+}
+#ov-counts {
+    margin-bottom: 1;
+    padding: 1 2;
+    background: $surface;
+    border: round $edge;
+}
+#ov-next-text {
+    color: $ink;
+    margin-bottom: 1;
+}
+#ov-top {
+    max-height: 9;
+}
+
+/* ---------------------------------------------------------------- activity */
+#activity {
+    dock: bottom;
+    height: 16;
+    background: $surface;
+    border-top: tall $crimson;
+    display: none;
+}
+#activity.max {
+    height: 1fr;
+}
+#activity-keys {
+    width: auto;
+    margin-right: 2;
+}
+#log:focus {
+    background: $surface2;
+}
+#activity.open {
+    display: block;
+}
+#activity-head {
+    height: 1;
+    padding: 0 1;
+}
+#activity-title {
+    width: 1fr;
+    color: $ink;
+}
+#activity-progress {
+    width: 50;
+}
+#log {
+    background: $surface;
+    padding: 0 1;
+    scrollbar-size-vertical: 1;
+}
+
+/* ---------------------------------------------------------------- welcome */
+#welcome {
+    align: center top;
+    padding: 1 4;
+    height: 1fr;
+    overflow-y: auto;
+}
+#logo {
+    width: 44;
+    height: auto;
+}
+#logo-text {
+    width: auto;
+    margin-bottom: 1;
+}
+#welcome-rule {
+    width: 64;
+    height: 1;
+    margin-top: 1;
+}
+#tagline {
+    width: auto;
+}
+#byline {
+    width: auto;
+    margin-bottom: 1;
+}
+#welcome-cols {
+    height: auto;
+    align: center top;
+}
+.welcome-col {
+    width: 1fr;
+    max-width: 64;
+    height: auto;
+    margin: 0 2;
+    padding: 1 2;
+    background: $surface;
+    border: round $edge;
+}
+.welcome-col:focus-within {
+    border: round $gold;
+}
+.welcome-col Label {
+    margin-top: 1;
+    text-style: bold;
+}
+.welcome-col Button {
+    margin-top: 1;
+}
+#recent {
+    height: auto;
+    max-height: 8;
+    background: $surface;
+    border: none;
+    margin-bottom: 1;
+}
+
+/* ---------------------------------------------------------------- picker */
+FilePicker {
+    align: center middle;
+    background: $bg 75%;
+}
+#picker {
+    width: 90%;
+    max-width: 120;
+    height: 85%;
+    background: $surface;
+    border: round $gold;
+    padding: 1 2;
+}
+.picker-title {
+    text-style: bold;
+    color: $silver;
+    margin-bottom: 1;
+}
+#picker-places {
+    height: auto;
+    margin: 1 0;
+}
+#picker-places Button {
+    margin-right: 1;
+    min-width: 8;
+}
+#picker-tree {
+    height: 1fr;
+    background: $bg;
+}
+
+/* ---------------------------------------------------------------- confirm */
+ConfirmScreen {
+    align: center middle;
+    background: $bg 60%;
+}
+#confirm {
+    width: 84;
+    max-width: 95%;
+    height: auto;
+    background: $surface;
+    border: round $gold;
+    padding: 1 2;
+}
+.confirm-title {
+    margin-bottom: 1;
+}
+.confirm-body {
+    margin-bottom: 1;
+}
+#confirm .command {
+    margin-bottom: 1;
+}
+
+/* ---------------------------------------------------------------- start here */
+#ov-start {
+    height: auto;
+    margin: 1 0 1 0;
+}
+.start-step {
+    width: 1fr;
+    min-width: 20;
+    height: 5;
+    padding: 0 1;
+    margin-right: 1;
+    background: $surface2;
+    border: tall $edge;
+    color: $ink;
+    content-align: left middle;
+    text-align: left;
+}
+.start-step:hover, .start-step:focus {
+    border: tall $crimson;
+    background: $crimson 25%;
+}
+
+/* ---------------------------------------------------------------- graph */
+#gr-stats {
+    margin: 1 0;
+}
+#gr-tree {
+    padding: 1 2;
+    background: $surface;
+    border: round $edge;
+    height: auto;
+}
+
+#activity-close {
+    height: 1;
+    min-width: 9;
+    border: none;
+    background: $crimson;
+    color: #FFFFFF;
+}
+#activity-close:hover {
+    background: $gold;
+    color: $bg;
+}

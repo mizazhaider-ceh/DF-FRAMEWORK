@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mihx01df"
+version = "0.1.0"
+description = "MIHx01 DF: evidence-to-report digital forensics case engine"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Muhammad Izaz Haider (MIHx01)" }]
+dependencies = ["typer>=0.12", "rich>=13.8", "textual>=1.0", "pillow>=10", "textual-image>=0.8",
+                "tzdata; sys_platform == 'win32'"]  # Windows has no IANA time-zone database
+
+[project.optional-dependencies]
+registry = ["regipy>=4.0"]
+memory = ["volatility3>=2.5"]
+dev = ["pytest>=8", "pillow"]
+
+[project.scripts]
+mihx01 = "mihx01df.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mihx01df = ["rules/*.json", "tui/*.tcss", "assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["integration: needs external forensic tools or lab evidence"]

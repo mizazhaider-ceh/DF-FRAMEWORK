@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Private: course lab reports (contain personal details) and the analysis built from them
+sources/
+ANALYSIS.md
+graphify-out/
+
+# Never commit case data or evidence
+cases/
+*.dd
+*.raw
+*.E0?
+*.lime
+*.vmem
+
+# Local tool state, secrets, Windows download markers
+.remember/
+.claude/
+.env
+*.key
+*.pem
+*:Zone.Identifier

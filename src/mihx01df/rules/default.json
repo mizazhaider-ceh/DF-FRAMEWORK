@@ -1,0 +1,56 @@
+[
+  {
+    "id": "security-log-cleared",
+    "title": "Windows Security log cleared",
+    "severity": "critical",
+    "match": {"artifact": "evtx", "action": "^EventID (1102|104)$"},
+    "description": "Clearing event logs removes the attacker's trail. Note who did it and what happened right before."
+  },
+  {
+    "id": "service-installed",
+    "title": "New Windows service installed",
+    "severity": "high",
+    "match": {"artifact": "evtx", "action": "^EventID (7045|4697)$"},
+    "description": "Services are a common persistence and remote-execution mechanism (PsExec, Cobalt Strike)."
+  },
+  {
+    "id": "scheduled-task-created",
+    "title": "Scheduled task created",
+    "severity": "medium",
+    "match": {"artifact": "evtx", "action": "^EventID (4698|106)$"},
+    "description": "Scheduled tasks are a common persistence mechanism."
+  },
+  {
+    "id": "failed-then-success-logon",
+    "title": "Failed logon followed by a successful logon for the same account",
+    "severity": "medium",
+    "match": {"artifact": "evtx", "action": "^EventID 4625$"},
+    "then": {"match": {"artifact": "evtx", "action": "^EventID 4624$"}, "within_seconds": 300},
+    "same": ["subject"],
+    "description": "Possible password guessing that eventually succeeded."
+  },
+  {
+    "id": "ssh-brute-then-accept",
+    "title": "SSH failures followed by an accepted login from the same source",
+    "severity": "high",
+    "match": {"artifact": "linux-auth", "action": "ssh failed"},
+    "then": {"match": {"artifact": "linux-auth", "action": "ssh accepted"}, "within_seconds": 600},
+    "same": ["detail~from (\\S+)"],
+    "description": "Password guessing over SSH that ended in a successful login (same source address)."
+  },
+  {
+    "id": "linux-user-added",
+    "title": "Linux user or group created",
+    "severity": "medium",
+    "match": {"artifact": "linux-auth", "action": "^(user added|group added|user added to group)$"},
+    "description": "New accounts are a persistence mechanism; confirm each one was expected."
+  },
+  {
+    "id": "file-downloaded-then-executed",
+    "title": "File downloaded, then a program ran within 5 minutes",
+    "severity": "medium",
+    "match": {"action": "downloaded"},
+    "then": {"match": {"artifact": "prefetch", "action": "executed"}, "within_seconds": 300},
+    "description": "A download followed closely by execution; check whether the executed program is the downloaded file."
+  }
+]

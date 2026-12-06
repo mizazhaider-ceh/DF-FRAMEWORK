@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · MIHx01 DF Case Explorer</title>
+<meta name="description" content="MIHx01 DF case explorer: overview, findings graph, timeline, investigation path, evidence map and chain of custody, built offline from the case database.">
+<meta name="generator" content="MIHx01 DF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<style>
+:root, [data-theme="dark"] {
+  --bg: #111216; --panel: #17191E; --panel2: #1E2026; --raise: #252830; --line: #2C2F37; --line2: #3A3E48;
+  --ink: #ECEDEF; --ink2: #C9CCD3; --dim: #9A9FAB; --faint: #6B707C;
+  --accent: #FF3D57; --accent-ink: #FFFFFF; --accent2: #FF7A35; --gold: #FFC24B; --ok: #4ADE80; --bad: #FF3D57;
+  --violet: #C084FC; --teal: #5EEAD4; --blue: #93C5FD; --evid: #38BDF8; --slate: #8B93A5;
+  --sev-critical: #FF3D57; --sev-high: #FF7A35; --sev-medium: #FFC24B; --sev-low: #C9CCD3; --sev-info: #8E94A3;
+  --shadow: 0 12px 32px rgba(0,0,0,.45); --focus: #FFC24B;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #ECEEF2; --panel: #FFFFFF; --panel2: #F6F7F9; --raise: #EEF0F3; --line: #D9DCE2; --line2: #C3C7CF;
+  --ink: #15171C; --ink2: #2F333B; --dim: #555B67; --faint: #8A909B;
+  --accent: #C81E3A; --accent-ink: #FFFFFF; --accent2: #C2410C; --gold: #8A5A00; --ok: #15803D; --bad: #C81E3A;
+  --violet: #7E22CE; --teal: #0F766E; --blue: #1D4ED8; --evid: #0369A1; --slate: #6B7385;
+  --sev-critical: #C81E3A; --sev-high: #C2410C; --sev-medium: #A16207; --sev-low: #4B5563; --sev-info: #6B7280;
+  --shadow: 0 12px 28px rgba(20,24,33,.16); --focus: #C2410C;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
+  "Noto Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+.mono, code { font-family: "Cascadia Mono", "JetBrains Mono", "SF Mono", Consolas, "DejaVu Sans Mono", monospace; font-size: 12.5px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--accent2); }
+
+/* -------------------------------------------------------------- frame */
+#app { display: grid; grid-template-columns: 236px 1fr auto; grid-template-rows: 56px 1fr; height: 100vh; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 0 16px 0 18px;
+  background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+.brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.brand b { color: var(--accent); font-size: 15px; letter-spacing: .02em; }
+.brand span { color: var(--dim); font-size: 13px; }
+.casehead { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; border-left: 1px solid var(--line); padding-left: 16px; }
+.casehead strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.casehead small { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spacer { flex: 1; }
+.seal { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px; border: 1px solid var(--line2);
+  background: var(--panel2); cursor: pointer; white-space: nowrap; }
+.seal i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.seal.broken { border-color: var(--bad); color: var(--bad); }
+.seal.broken i { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); }
+.iconbtn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line2);
+  background: var(--panel2); cursor: pointer; }
+.iconbtn:hover { border-color: var(--accent2); }
+.iconbtn svg { width: 17px; height: 17px; }
+
+nav#rail { background: var(--panel); border-right: 1px solid var(--line); padding: 14px 10px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+nav#rail .group { color: var(--faint); font-size: 12px; padding: 14px 10px 6px; }
+nav#rail .group:first-child { padding-top: 2px; }
+.navbtn { display: flex; align-items: center; gap: 11px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent;
+  cursor: pointer; text-align: left; color: var(--ink2); }
+.navbtn svg { width: 18px; height: 18px; flex: none; color: var(--dim); }
+.navbtn .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navbtn .count { margin-left: auto; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.navbtn:hover { background: var(--panel2); color: var(--ink); }
+.navbtn[aria-current="page"] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); }
+.navbtn[aria-current="page"] svg { color: var(--accent); }
+.railfoot { margin-top: auto; padding: 14px 10px 4px; color: var(--faint); font-size: 12px; line-height: 1.45; }
+
+main { position: relative; overflow: hidden; min-width: 0; }
+.view { position: absolute; inset: 0; overflow: auto; padding: 22px 26px 40px; display: none; }
+.view.active { display: block; animation: fade .18s ease-out; }
+.view.canvasview { padding: 0; overflow: hidden; }
+.view.canvasview.active { display: flex; flex-direction: column; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 650; letter-spacing: -.01em; }
+h2 { font-size: 15px; margin: 28px 0 10px; font-weight: 650; }
+.lede { color: var(--dim); margin: 0 0 18px; max-width: 78ch; }
+
+/* -------------------------------------------------------------- details panel */
+aside#details { width: 0; overflow: hidden; background: var(--panel); border-left: 1px solid var(--line); transition: width .18s ease-out; position: relative; }
+aside#details.open { width: 420px; }
+.dwrap { width: 420px; height: 100%; display: flex; flex-direction: column; }
+.dhead { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--line); }
+.dhead .kind { color: var(--dim); font-size: 12px; }
+.dbody { overflow: auto; padding: 16px 18px 30px; flex: 1; }
+.dbody h3 { font-size: 16px; margin: 4px 0 10px; line-height: 1.35; word-break: break-word; }
+.dbody h4 { font-size: 12.5px; color: var(--dim); font-weight: 600; margin: 20px 0 8px; }
+.kv { display: grid; grid-template-columns: 112px 1fr; gap: 6px 12px; font-size: 13px; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; word-break: break-word; }
+.rel { display: flex; flex-direction: column; gap: 4px; }
+.relitem { display: flex; gap: 9px; align-items: flex-start; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2);
+  cursor: pointer; text-align: left; width: 100%; font-size: 13px; }
+.relitem:hover { border-color: var(--accent2); }
+.relitem .t { color: var(--dim); font-size: 12px; white-space: nowrap; }
+.relitem .m { min-width: 0; flex: 1; word-break: break-word; }
+.hash { display: flex; align-items: center; gap: 6px; }
+.hash code { word-break: break-all; flex: 1; }
+.copy { border: 1px solid var(--line2); background: var(--panel2); border-radius: 6px; padding: 1px 7px; cursor: pointer; font-size: 11.5px; color: var(--dim); }
+.copy:hover { color: var(--ink); border-color: var(--accent2); }
+pre.json { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; max-height: 280px; margin: 0; }
+
+/* -------------------------------------------------------------- shared bits */
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  border: 1px solid currentColor; white-space: nowrap; line-height: 1.6; }
+.pill.solid { color: var(--accent-ink) !important; border-color: transparent; }
+.sev-critical { color: var(--sev-critical); } .sev-high { color: var(--sev-high); } .sev-medium { color: var(--sev-medium); }
+.sev-low { color: var(--sev-low); } .sev-info { color: var(--sev-info); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line2);
+  background: var(--panel2); cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.chip i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.chip[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.chip:hover { border-color: var(--accent2); }
+.evchip { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; color: var(--evid); background: transparent; border: 1px solid var(--line2);
+  border-radius: 6px; padding: 0 6px; cursor: pointer; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn svg { width: 15px; height: 15px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.toolbar.legendbar { padding: 8px 16px; gap: 6px; background: var(--panel2); }
+.toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.search { position: relative; }
+.search input { width: 250px; padding: 6px 10px 6px 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel2); }
+.search svg { position: absolute; left: 9px; top: 8px; width: 15px; height: 15px; color: var(--faint); }
+.results { position: absolute; top: 38px; left: 0; width: 360px; background: var(--panel); border: 1px solid var(--line2); border-radius: 10px;
+  box-shadow: var(--shadow); z-index: 20; overflow: hidden; display: none; }
+.results.show { display: block; }
+.results button { display: flex; gap: 8px; width: 100%; text-align: left; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; font-size: 13px; }
+.results button:hover, .results button.on { background: var(--panel2); }
+.results .k { color: var(--dim); font-size: 12px; min-width: 64px; }
+table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.grid th { text-align: left; color: var(--dim); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line2); position: sticky; top: 0; background: var(--bg); }
+table.grid td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid tr.click { cursor: pointer; }
+table.grid tr.click:hover td { background: var(--panel2); }
+.empty { border: 1px dashed var(--line2); border-radius: 12px; padding: 28px; color: var(--dim); max-width: 640px; }
+.empty strong { color: var(--ink); display: block; margin-bottom: 6px; font-size: 15px; }
+.empty code { color: var(--accent2); }
+.hint { color: var(--faint); font-size: 12px; }
+.stage { position: relative; flex: 1; min-height: 0; background: var(--bg); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas.grabbing { cursor: grabbing; }
+.stage .overlay { position: absolute; left: 14px; bottom: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; color: var(--dim); font-size: 12px; pointer-events: none; }
+.zoomctl { position: absolute; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line2); box-shadow: var(--shadow); border-radius: 8px;
+  padding: 7px 10px; font-size: 12.5px; max-width: 340px; display: none; z-index: 5; }
+.stage:fullscreen, .fs:fullscreen { background: var(--bg); }
+
+/* -------------------------------------------------------------- overview */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.kpi { padding: 14px 18px; border-right: 1px solid var(--line); cursor: pointer; text-align: left; border-top: 0; border-bottom: 0; border-left: 0; background: transparent; }
+.kpi:last-child { border-right: 0; }
+.kpi:hover { background: var(--panel2); }
+.kpi .n { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; display: block; }
+.kpi .l { color: var(--dim); font-size: 12.5px; }
+.sevbar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0 8px; background: var(--panel2); }
+.sevbar button { border: 0; padding: 0; cursor: pointer; }
+.sevbar button:hover { filter: brightness(1.15); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--dim); }
+.legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 26px; }
+.attention { display: flex; flex-direction: column; gap: 6px; }
+.finding-row { display: grid; grid-template-columns: 58px 86px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel); cursor: pointer; text-align: left; width: 100%; }
+.finding-row:hover { border-color: var(--accent2); }
+.finding-row .id { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; color: var(--gold); }
+.finding-row .src { color: var(--faint); font-size: 12px; white-space: nowrap; }
+.guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.guide button { text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); cursor: pointer; }
+.guide button:hover { border-color: var(--accent2); }
+.guide b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.guide b svg { width: 17px; height: 17px; color: var(--accent2); }
+.guide span { color: var(--dim); font-size: 13px; }
+#ov-hist { width: 100%; height: 92px; display: block; }
+
+/* -------------------------------------------------------------- path */
+.story { position: relative; max-width: 940px; }
+.story::before { content: ""; position: absolute; left: 150px; top: 8px; bottom: 8px; width: 2px; background: var(--line2); }
+.step { position: relative; display: grid; grid-template-columns: 136px 1fr; gap: 30px; margin: 0 0 6px; }
+.step .when { text-align: right; padding-top: 10px; font-variant-numeric: tabular-nums; }
+.step .when b { display: block; font-size: 13px; }
+.step .when span { color: var(--dim); font-size: 12px; }
+.step .node { position: absolute; left: 144px; top: 15px; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--bg); }
+.step .card { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 11px 14px; cursor: pointer; width: 100%; }
+.step .card:hover { border-color: var(--accent2); }
+.step .card .ttl { font-weight: 600; margin: 4px 0 6px; }
+.step .card .evs { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--dim); }
+.gap { margin: 2px 0 8px 166px; color: var(--faint); font-size: 12px; }
+
+/* -------------------------------------------------------------- custody */
+.chain { max-width: 980px; }
+.centry { display: grid; grid-template-columns: 54px 150px 1fr 96px 150px; gap: 12px; align-items: center; padding: 9px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--panel); cursor: pointer; width: 100%; text-align: left; }
+.centry:hover { border-color: var(--accent2); }
+.centry .seq { font-family: "Cascadia Mono", Consolas, monospace; color: var(--dim); font-size: 12.5px; }
+.centry.bad { border-color: var(--bad); }
+.clink { height: 18px; margin-left: 38px; border-left: 2px solid var(--line2); position: relative; }
+.clink span { position: absolute; left: 10px; top: 0; font-size: 11.5px; color: var(--faint); }
+.clink.bad { border-left-color: var(--bad); }
+.clink.bad span { color: var(--bad); }
+.act { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--line2); }
+.lifecycle { display: flex; flex-direction: column; gap: 8px; max-width: 980px; }
+.life { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: center; }
+.life .steps { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.life .steps button { border: 1px solid var(--line2); background: var(--panel2); border-radius: 6px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
+.life .steps button:hover { border-color: var(--accent2); }
+.life .steps em { color: var(--faint); font-style: normal; }
+
+/* -------------------------------------------------------------- map */
+#map-svg { display: block; }
+#map-svg .lnk { fill: none; stroke: var(--line2); stroke-width: 1.4; opacity: .8; }
+#map-svg .lnk.hi { stroke: var(--accent2); stroke-width: 2.2; opacity: 1; }
+#map-svg .lnk.lo { opacity: .12; }
+#map-svg .box { cursor: pointer; }
+#map-svg .box rect { fill: var(--panel); stroke: var(--line2); }
+#map-svg .box:hover rect, #map-svg .box.hi rect { stroke: var(--accent2); }
+#map-svg .box.lo { opacity: .3; }
+#map-svg text { fill: var(--ink); font-size: 12.5px; }
+#map-svg text.sub { fill: var(--dim); font-size: 11.5px; }
+#map-svg text.colh { fill: var(--dim); font-size: 12px; font-weight: 600; }
+
+/* -------------------------------------------------------------- modal */
+dialog { border: 1px solid var(--line2); border-radius: 14px; background: var(--panel); color: var(--ink); padding: 0; width: min(720px, 92vw); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog .mh { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+dialog .mb { padding: 8px 22px 22px; max-height: 70vh; overflow: auto; }
+dialog table td { padding: 5px 10px 5px 0; vertical-align: top; }
+kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; background: var(--panel2); }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--raise); border: 1px solid var(--line2); border-radius: 10px;
+  padding: 8px 14px; box-shadow: var(--shadow); font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 1180px) {
+  #app { grid-template-columns: 64px 1fr auto; }
+  nav#rail .group, .navbtn .label, .navbtn .count, .railfoot { display: none; }
+  .navbtn { justify-content: center; padding: 10px 0; }
+  .kpis { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .cols { grid-template-columns: 1fr; }
+  .guide { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  aside#details { position: fixed; right: 0; top: 56px; bottom: 0; z-index: 30; }
+  aside#details.open { width: min(420px, 100vw); box-shadow: var(--shadow); }
+  .dwrap { width: min(420px, 100vw); }
+  .brand span, .casehead small { display: none; }
+  .centry { grid-template-columns: 44px 1fr 90px; }
+  .centry .hide-s { display: none; }
+  .step { grid-template-columns: 96px 1fr; gap: 26px; } .story::before { left: 110px; } .step .node { left: 104px; } .gap { margin-left: 126px; }
+}
+@media (max-width: 680px) {
+  #app { grid-template-columns: 1fr; grid-template-rows: 56px 1fr 58px; }
+  main { grid-row: 2; grid-column: 1; }
+  .view { padding: 16px 14px 30px; }
+  aside#details { bottom: 58px; }
+  .finding-row { grid-template-columns: auto auto 1fr; gap: 6px 10px; }
+  .finding-row > span:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  .finding-row .src { justify-self: end; }
+  .casehead { padding-left: 10px; } .brand b { font-size: 14px; }
+  .step { grid-template-columns: 70px 1fr; gap: 22px; } .story::before { left: 81px; } .step .node { left: 75px; } .gap { margin-left: 96px; }
+  .life { grid-template-columns: 1fr; gap: 4px; }
+  nav#rail { grid-row: 3; grid-column: 1; flex-direction: row; justify-content: space-around; border-right: 0; border-top: 1px solid var(--line); padding: 6px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .search input { width: 160px; }
+  .seal span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>MIHx01 DF</b><span>Case Explorer</span></div>
+    <div class="casehead"><strong id="h-name"></strong><small id="h-sub"></small></div>
+    <div class="spacer"></div>
+    <button class="seal" id="seal" title="Chain of custody status: re-verified when this page was built. Click to open the chain."><i></i><span id="seal-t"></span></button>
+    <button class="iconbtn" id="theme" title="Switch between dark and light theme (T)" aria-label="Switch theme"></button>
+    <button class="iconbtn" id="help" title="How to use the Explorer and keyboard shortcuts (?)" aria-label="Help">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+  </header>
+  <nav id="rail" aria-label="Views"></nav>
+  <main>
+    <section class="view" id="v-overview" aria-label="Overview"></section>
+    <section class="view canvasview" id="v-graph" aria-label="Findings graph"></section>
+    <section class="view canvasview" id="v-timeline" aria-label="Timeline"></section>
+    <section class="view" id="v-path" aria-label="Investigation path"></section>
+    <section class="view" id="v-map" aria-label="Evidence map"></section>
+    <section class="view" id="v-custody" aria-label="Chain of custody"></section>
+  </main>
+  <aside id="details" aria-label="Details" aria-hidden="true">
+    <div class="dwrap">
+      <div class="dhead">
+        <button class="iconbtn" id="d-back" title="Back to the previous item" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="kind" id="d-kind"></span><div class="spacer"></div>
+        <button class="iconbtn" id="d-close" title="Close details (Esc)" aria-label="Close details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="dbody" id="d-body"></div>
+    </div>
+  </aside>
+</div>
+<dialog id="helpdlg" aria-label="Help">
+  <div class="mh"><strong>How to use the Case Explorer</strong><div class="spacer"></div><button class="iconbtn" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+  <div class="mb" id="helpbody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+const D = /*__DATA__*/null;
+const START_VIEW = "__VIEW__";
+const SEVS = ["critical", "high", "medium", "low", "info"];
+const SEVRANK = Object.fromEntries(SEVS.map((s, i) => [s, i]));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = ts => ts ? String(ts).slice(0, 19).replace("T", " ") : "—";
+const tms = ts => ts ? Date.parse(ts) : NaN;
+const human = n => { n = +n || 0; const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + " " + u[i]; };
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const trunc = (s, n) => (s = String(s ?? "")).length > n ? s.slice(0, n - 1) + "…" : s;
+const dur = ms => { const s = Math.round(ms / 1000); if (s < 60) return s + " s"; const m = Math.round(s / 60); if (m < 60) return m + " min";
+  const h = m / 60; if (h < 48) return h.toFixed(h < 10 ? 1 : 0) + " h"; const d = h / 24; return d < 60 ? d.toFixed(0) + " days" : (d / 30.4).toFixed(0) + " months"; };
+/* The busy part of a set of times: split off far-away clusters (a gap wider than half the span) while the
+   remaining cluster still holds at least 75% of the events. Outliers are never hidden, only counted and offered. */
+function focusRange(ts) {
+  let s = ts.filter(isFinite).sort((a, b) => a - b); const n = s.length;
+  if (!n) return null;
+  const all = {a: s[0], b: s[n - 1], out: 0};
+  for (let round = 0; round < 6 && s.length > 2; round++) {
+    const span = s[s.length - 1] - s[0]; let gi = -1, g = 0;
+    for (let i = 1; i < s.length; i++) if (s[i] - s[i - 1] > g) { g = s[i] - s[i - 1]; gi = i; }
+    if (g <= span * .5) break;
+    const left = s.slice(0, gi), right = s.slice(gi), keep = left.length >= right.length ? left : right;
+    if (keep.length < n * .75) break; s = keep;
+  }
+  return {a: s[0], b: s[s.length - 1], out: n - s.length, all};
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("show"), 1800); }
+function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast("Copied"), () => {
+  const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("Copied"); }); }
+const ICON = {
+  overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 7h6V4h-6z"/>',
+  graph: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7.2l7.4.6M7 8.3l1.4 7.3M16.4 10l-5.6 6.2"/>',
+  timeline: '<path d="M3 12h18"/><circle cx="7" cy="12" r="2"/><circle cx="14" cy="12" r="2"/><path d="M7 5v4M14 15v4M19 6v4"/>',
+  path: '<path d="M6 4v5a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3v5"/><circle cx="6" cy="4" r="1.6"/><circle cx="18" cy="20" r="1.6"/>',
+  map: '<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="16" y="4" width="5" height="7" rx="1.5"/><rect x="16" y="13" width="5" height="7" rx="1.5"/><path d="M8 8c4 0 4-1.5 8-1.5M8 16c4 0 4 .5 8 .5"/>',
+  custody: '<path d="M9.5 14.5l5-5"/><path d="M11 6.5l1.5-1.5a3.5 3.5 0 0 1 5 5L16 11.5M13 17.5L11.5 19a3.5 3.5 0 0 1-5-5L8 12.5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"/><path d="M4 4v4.7h4.7"/>',
+  full: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  label: '<path d="M4 7h16M4 12h10M4 17h13"/>',
+};
+const svg = (name, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[name]}</svg>`;
+const sevPill = s => `<span class="pill sev-${esc(s)}">${esc(s)}</span>`;
+const evChip = id => id ? `<button class="evchip" data-open="evidence:${esc(id)}" title="Open evidence ${esc(id)}">${esc(id)}</button>` : "";
+
+/* ============================================================ indexes (all from the case database) */
+const IDX = (() => {
+  const ev = new Map(D.evidence.map(e => [e.id, e]));
+  const f = new Map(D.findings.map(x => [x.id, x]));
+  const event = new Map(D.events.map(e => [e.id, e]));
+  const findingsByEvent = new Map(), findingsByEvidence = new Map(), custodyByEv = new Map(), eventsByEv = new Map(), hitsByInd = new Map(), hitsByEv = new Map();
+  const push = (m, k, v) => { if (k == null) return; if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(v)) m.get(k).push(v); };
+  for (const x of D.findings) {
+    for (const id of x.events) { push(findingsByEvent, id, x.id); const e = event.get(id); if (e) push(findingsByEvidence, e.evidence, x.id); }
+    for (const id of x.evidence) push(findingsByEvidence, id, x.id);
+  }
+  for (const c of D.custody.entries) push(custodyByEv, c.evidence_id, c);
+  for (const e of D.events) push(eventsByEv, e.evidence, e);
+  for (const h of D.hits) { push(hitsByInd, h.indicator.toLowerCase(), h); push(hitsByEv, h.evidence_id, h); }
+  const node = new Map(D.graph.nodes.map(n => [n.id, n]));
+  const adj = new Map();
+  for (const e of D.graph.edges) { push(adj, e.source, e); push(adj, e.target, e); }
+  return {ev, f, event, findingsByEvent, findingsByEvidence, custodyByEv, eventsByEv, hitsByInd, hitsByEv, node, adj};
+})();
+const worstSev = ids => ids.map(i => IDX.f.get(i)?.severity).filter(Boolean).sort((a, b) => SEVRANK[a] - SEVRANK[b])[0];
+
+/* ============================================================ theme */
+function setTheme(t, save = true) {
+  document.documentElement.dataset.theme = t;
+  $("#theme").innerHTML = svg(t === "dark" ? "sun" : "moon");
+  $("#theme").title = t === "dark" ? "Switch to the light theme (T)" : "Switch to the dark theme (T)";
+  if (save) try { localStorage.setItem("mihx01-theme", t); } catch (e) {}
+  for (const v of Object.values(VIEWS)) v.redraw && v.redraw();
+}
+function initialTheme() {
+  try { const s = localStorage.getItem("mihx01-theme"); if (s) return s; } catch (e) {}
+  return matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+/* ============================================================ details panel */
+const hist = [];
+function openItem(ref, push = true) {
+  const i = ref.indexOf(":"); const kind = ref.slice(0, i), id = ref.slice(i + 1);
+  const r = RENDER[kind] && RENDER[kind](id);
+  if (!r) { toast("Nothing more is recorded about this item"); return; }
+  if (push && hist[hist.length - 1] !== ref) hist.push(ref);
+  $("#d-kind").textContent = r.kind;
+  $("#d-body").innerHTML = r.html;
+  $("#d-body").scrollTop = 0;
+  $("#d-back").style.visibility = hist.length > 1 ? "visible" : "hidden";
+  const d = $("#details"); d.classList.add("open"); d.setAttribute("aria-hidden", "false");
+  for (const v of Object.values(VIEWS)) v.onSelect && v.onSelect(ref);
+}
+function closeDetails() { const d = $("#details"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); hist.length = 0;
+  for (const v of Object.values(VIEWS)) v.onSelect && v.onSelect(null); }
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) { e.preventDefault(); openItem(o.dataset.open); return; }
+  const c = e.target.closest("[data-copy]"); if (c) { copy(c.dataset.copy); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go, g.dataset.arg); }
+});
+$("#d-close").onclick = closeDetails;
+$("#d-back").onclick = () => { if (hist.length > 1) { hist.pop(); openItem(hist[hist.length - 1], false); } };
+
+const kv = rows => `<dl class="kv">${rows.filter(r => r && r[1] !== undefined && r[1] !== null && r[1] !== "").map(([k, v, raw]) => `<dt>${esc(k)}</dt><dd>${raw ? v : esc(v)}</dd>`).join("")}</dl>`;
+const hashRow = (algo, v) => v ? `<div class="hash"><span class="hint" style="width:50px">${algo}</span><code>${esc(v)}</code><button class="copy" data-copy="${esc(v)}" title="Copy ${algo}">copy</button></div>` : "";
+const relEvent = e => `<button class="relitem" data-open="event:${e.id}"><span class="t mono">${esc(fmt(e.ts))}</span><span class="m"><b>${esc(e.artifact)}</b> ${esc(e.action)}<br><span class="hint">${esc(trunc(e.subject, 90))}</span></span></button>`;
+const relFinding = id => { const x = IDX.f.get(id); if (!x) return ""; return `<button class="relitem" data-open="finding:${x.id}"><span class="t">${sevPill(x.severity)}</span><span class="m"><span class="mono" style="color:var(--gold)">${x.id}</span> ${esc(x.title)}</span></button>`; };
+const relCustody = c => `<button class="relitem" data-open="custody:${c.seq}"><span class="t mono">#${c.seq}</span><span class="m">${esc(c.action)}<br><span class="hint">${esc(fmt(c.ts_utc))}</span></span></button>`;
+function relNode(n, label) {
+  const sev = n.severity ? sevPill(n.severity) + " " : "";
+  return `<button class="relitem" data-open="node:${esc(n.id)}"><span class="t">${esc(label || "")}</span><span class="m">${sev}${esc(trunc(n.label, 110))}<br><span class="hint">${esc(KIND_NAME[n.kind] || n.kind)}</span></span></button>`;
+}
+const section = (title, items, emptyText) => `<h4>${title}</h4>` + (items.length ? `<div class="rel">${items.join("")}</div>` : `<div class="hint">${emptyText}</div>`);
+const KIND_NAME = {finding: "Finding", evidence: "Evidence", indicator: "Indicator", artifact: "Artifact", file: "File", event: "Timeline event", module: "Analysis module"};
+
+const RENDER = {
+  finding(id) {
+    const x = IDX.f.get(id); if (!x) return null;
+    const evs = x.events.map(i => IDX.event.get(i)).filter(Boolean).sort((a, b) => a.ts < b.ts ? -1 : 1);
+    const evids = [...new Set([...x.evidence, ...evs.map(e => e.evidence).filter(Boolean)])];
+    const other = x.links.filter(l => !["evidence", "event"].includes(l.kind));
+    const cust = D.custody.entries.filter(c => c.detail && (c.detail.id === x.id || (c.detail.findings || []).includes(x.id)));
+    const conf = {high: "three or more independent sources agree", medium: "two independent sources agree", low: "one source; look for corroboration"}[x.confidence] || "";
+    return {kind: "Finding " + x.id, html: `<h3>${esc(x.title)}</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${sevPill(x.severity)}<span class="pill" style="color:var(--dim)">confidence ${esc(x.confidence)}</span></div>
+      ${x.description ? `<p style="margin:0 0 12px;color:var(--ink2)">${esc(x.description)}</p>` : ""}
+      ${kv([["Independent sources", `${x.sources}${conf ? " · " + conf : ""}`], ["Recorded by", x.origin], ["Recorded at", fmt(x.created) + " UTC"],
+        ["Happened", x.first ? (x.first === x.last ? fmt(x.first) + " UTC" : `${fmt(x.first)} → ${fmt(x.last)} UTC`) : "no timed event linked"]])}
+      <h4>Evidence it rests on</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${evids.map(evChip).join("") || '<span class="hint">No evidence item linked directly.</span>'}</div>
+      ${section(`Timeline events (${evs.length})`, evs.map(relEvent), "No timeline events are cited by this finding.")}
+      ${other.length ? `<h4>Other supporting references</h4><table class="grid"><tr><th>Kind</th><th>Reference</th><th>Source</th></tr>${other.map(l =>
+        `<tr><td>${esc(l.kind)}</td><td class="mono" style="word-break:break-all">${esc(l.ref)}</td><td>${esc(l.source || "")}${l.note ? "<br><span class='hint'>" + esc(l.note) + "</span>" : ""}</td></tr>`).join("")}</table>` : ""}
+      ${section("Custody entries", cust.map(relCustody), "")}
+      <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="graph" data-arg="${x.id}">${svg("graph")}Show in graph</button>
+      ${x.first ? `<button class="btn" data-go="timeline" data-arg="${esc(x.first)}">${svg("timeline")}Show on timeline</button>` : ""}</div>`};
+  },
+  evidence(id) {
+    const e = IDX.ev.get(id); if (!e) return null;
+    const v = e.verify || {}; const copyOk = e.copy && Object.keys(e.copy_hashes || {}).length && Object.entries(e.copy_hashes).every(([a, h]) => e.hashes[a] === h);
+    const integ = v.state === "match" ? `<span style="color:var(--ok)">✔ re-verified, hashes match (${esc(fmt(v.when))})</span>` :
+      v.state === "mismatch" ? `<span style="color:var(--bad)">✘ CHANGED since intake (${esc(fmt(v.when))})</span>` : `<span style="color:var(--dim)">hashed at intake, not re-verified since</span>`;
+    const fs = (IDX.findingsByEvidence.get(id) || []).slice().sort((a, b) => SEVRANK[IDX.f.get(a).severity] - SEVRANK[IDX.f.get(b).severity]);
+    const evs = IDX.eventsByEv.get(id) || [], hits = IDX.hitsByEv.get(id) || [], cust = IDX.custodyByEv.get(id) || [];
+    return {kind: "Evidence " + id, html: `<h3>${esc(e.label)}</h3>
+      ${kv([["Kind", e.kind], ["Size", `${human(e.size)} (${(+e.size).toLocaleString()} bytes)`], ["Registered", fmt(e.added) + " UTC"], ["Source time zone", e.tz],
+        ["Original", `<code>${esc(e.original)}</code>`, 1], ["Analysis uses", e.copy ? `<span style="color:var(--ok)">verified working copy</span><br><code>${esc(e.copy)}</code>` : `<span style="color:var(--gold)">the original, in place</span>`, 1],
+        ["Integrity", integ, 1], ["Notes", e.notes]])}
+      <h4>Hashes taken at intake</h4>${hashRow("MD5", e.hashes.md5)}${hashRow("SHA-1", e.hashes.sha1)}${hashRow("SHA-256", e.hashes.sha256)}
+      ${e.copy ? `<div class="hint" style="margin-top:6px">${copyOk ? "✔ The working copy was re-read and has the same hashes." : "The working copy hashes are recorded in the custody log."}</div>` : ""}
+      ${Object.keys(e.expected || {}).length ? `<div class="hint" style="margin-top:6px">✔ Matched the hash supplied with the evidence (${Object.keys(e.expected).join(", ")}).</div>` : ""}
+      ${section(`Findings that rest on it (${fs.length})`, fs.slice(0, 60).map(relFinding), "No findings point to this evidence yet.")}
+      <h4>Data read from it</h4>${kv([["Timeline events", evs.length.toLocaleString()], ["Indicator hits", hits.length.toLocaleString()]])}
+      ${evs.length ? `<div style="margin-top:8px"><button class="btn" data-go="timeline" data-arg="ev:${esc(id)}">${svg("timeline")}Show its events on the timeline</button></div>` : ""}
+      ${section(`Chain of custody (${cust.length})`, cust.slice(-40).reverse().map(relCustody), "No custody entries reference this item.")}`};
+  },
+  event(id) {
+    const e = IDX.event.get(+id); if (!e) return null;
+    const fs = IDX.findingsByEvent.get(+id) || [];
+    return {kind: "Timeline event", html: `<h3>${esc(e.artifact)} · ${esc(e.action)}</h3>
+      ${kv([["When (UTC)", `<span class="mono">${esc(String(e.ts).replace("T", " "))}</span>`, 1], ["Subject", e.subject], ["Detail", e.detail], ["Read by", e.source],
+        ["Evidence", evChip(e.evidence) || "—", 1], ["Reference", e.ref ? `<code style="word-break:break-all">${esc(e.ref)}</code>` : "", 1], ["Event id", String(e.id)]])}
+      ${section(`Findings that cite it (${fs.length})`, fs.map(relFinding), "No finding cites this event.")}
+      <div style="margin-top:18px"><button class="btn" data-go="timeline" data-arg="${esc(e.ts)}">${svg("timeline")}Centre the timeline here</button></div>`};
+  },
+  custody(seq) {
+    const c = D.custody.entries.find(x => String(x.seq) === String(seq)); if (!c) return null;
+    const ok = c.link_ok && c.content_ok && c.seq_ok;
+    return {kind: "Custody entry #" + c.seq, html: `<h3>${esc(c.action)}</h3>
+      <p style="margin:0 0 12px;color:${ok ? "var(--ok)" : "var(--bad)"}">${ok ? "✔ Verified: links to the previous entry and its content is unchanged." :
+        "✘ " + [!c.link_ok && "does not link to the previous entry", !c.content_ok && "content was altered", !c.seq_ok && "sequence gap"].filter(Boolean).join("; ")}</p>
+      ${kv([["When (UTC)", fmt(c.ts_utc)], ["Actor", c.actor], ["Evidence", evChip(c.evidence_id) || "—", 1]])}
+      <h4>Hash chain</h4>${hashRow("prev", c.prev)}${hashRow("entry", c.hash)}
+      <div class="hint" style="margin-top:6px">entry = SHA-256(previous entry hash + this entry's content). Changing or deleting any entry breaks every link after it.</div>
+      <h4>Recorded detail</h4><pre class="json mono">${esc(JSON.stringify(c.detail, null, 2))}</pre>`};
+  },
+  indicator(value) {
+    const hits = IDX.hitsByInd.get(value.toLowerCase()) || [];
+    const fs = D.findings.filter(x => x.title.toLowerCase().includes(value.toLowerCase())).map(x => x.id);
+    const evs = [...new Set(hits.map(h => h.evidence_id))];
+    return {kind: "Indicator", html: `<h3 class="mono" style="font-size:15px">${esc(value)}</h3>
+      ${kv([["Hits", hits.length.toLocaleString()], ["Evidence items", evs.length + (evs.length > 1 ? " · seen in more than one item: correlated" : "")]])}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${evs.map(evChip).join("")}</div>
+      <h4>Where it was found</h4>${hits.length ? `<table class="grid"><tr><th>Evidence</th><th>Offset</th><th>Context</th></tr>${hits.slice(0, 100).map(h =>
+        `<tr><td>${evChip(h.evidence_id)}</td><td class="mono">0x${(+h.offset).toString(16)}<br><span class="hint">${esc(h.encoding)}</span></td><td class="mono" style="word-break:break-all">${esc(trunc(h.context, 140))}</td></tr>`).join("")}</table>` : '<div class="hint">No hits recorded.</div>'}
+      ${section(`Findings mentioning it (${fs.length})`, fs.map(relFinding), "")}`};
+  },
+  node(id) {
+    const n = IDX.node.get(id); if (!n) return null;
+    if (n.kind === "finding") return RENDER.finding(n.id);
+    if (n.kind === "evidence") return RENDER.evidence(n.id);
+    if (n.kind === "indicator") return RENDER.indicator(n.id.replace(/^ioc:/, ""));
+    if (n.kind === "event" && n.event_id != null && IDX.event.has(n.event_id)) return RENDER.event(n.event_id);
+    const edges = IDX.adj.get(id) || [];
+    return {kind: KIND_NAME[n.kind] || n.kind, html: `<h3>${esc(n.label)}</h3>${kv([["Kind", KIND_NAME[n.kind] || n.kind], ["Detail", n.detail], ["Time", n.ts ? fmt(n.ts) + " UTC" : ""]])}
+      ${section(`Connected (${edges.length})`, edges.map(e => { const o = IDX.node.get(e.source === id ? e.target : e.source); return o ? relNode(o, e.label) : ""; }), "Nothing connected.")}`};
+  },
+  edge(key) {
+    const [a, b] = key.split("\u0001"); const e = D.graph.edges.find(x => x.source === a && x.target === b); if (!e) return null;
+    const A = IDX.node.get(a), B = IDX.node.get(b);
+    let support = "";
+    if (A && A.kind === "finding") {
+      const f = IDX.f.get(A.id); const ref = B.kind === "evidence" ? B.id : B.kind === "event" ? String(B.event_id) : (B.detail || B.label);
+      const links = (f?.links || []).filter(l => String(l.ref) === String(ref) || (B.kind === "file" && l.ref === B.detail) || l.source === B.label);
+      if (links.length) support = `<h4>The recorded link</h4><table class="grid"><tr><th>Kind</th><th>Reference</th><th>Source</th></tr>${links.map(l =>
+        `<tr><td>${esc(l.kind)}</td><td class="mono" style="word-break:break-all">${esc(l.ref)}</td><td>${esc(l.source || "")}</td></tr>`).join("")}</table>`;
+    }
+    const meaning = {"found in": "the indicator was found inside this evidence", "recorded in": "this event was read from this evidence", "file": "the finding points at a file inside this evidence",
+      "indicator": "the finding is about this indicator", "from": "the finding was produced by this analysis"}[e.label] || "the finding cites this item as support";
+    return {kind: "Relationship", html: `<h3>${esc(trunc(A?.label, 60))} <span style="color:var(--accent2)">→</span> ${esc(trunc(B?.label, 60))}</h3>
+      ${kv([["Relationship", e.label || "supports"], ["Meaning", meaning]])}<div class="rel" style="margin-top:12px">${A ? relNode(A, "from") : ""}${B ? relNode(B, "to") : ""}</div>${support}`};
+  },
+};
+
+/* ============================================================ views */
+const VIEWS = {};
+const NAVDEF = [["Investigate", [["overview", "Overview"], ["graph", "Findings graph"], ["timeline", "Timeline"], ["path", "Investigation path"]]],
+                ["Evidence", [["map", "Evidence map"], ["custody", "Chain of custody"]]]];
+function counts(key) { return {overview: "", graph: D.graph.nodes.length, timeline: D.events_total, path: D.findings.filter(f => f.first).length, map: D.evidence.length, custody: D.custody.entries.length}[key]; }
+function buildRail() {
+  $("#rail").innerHTML = NAVDEF.map(([g, items]) => `<div class="group">${g}</div>` + items.map(([k, l], i) =>
+    `<button class="navbtn" data-view="${k}" title="${l}"><span>${svg(k)}</span><span class="label">${l}</span><span class="count">${counts(k) === "" ? "" : (+counts(k)).toLocaleString()}</span></button>`).join("")).join("")
+    + `<div class="railfoot">Built ${esc(fmt(D.case.generated))} UTC from the case database. Rebuild with <code>mihx01 explore</code> after new analysis.</div>`;
+  $("#rail").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) go(b.dataset.view); });
+}
+let current = null;
+function go(view, arg) {
+  if (!VIEWS[view]) view = "overview";
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + view));
+  document.querySelectorAll(".navbtn").forEach(b => b.dataset.view === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  current = view;
+  const v = VIEWS[view]; if (!v.built) { v.build(); v.built = true; }
+  v.show && v.show(arg);
+  if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+}
+
+/* ------------------------------------------------------------ overview */
+VIEWS.overview = {
+  build() {
+    const el = $("#v-overview"); const sv = D.severity, total = D.findings.length;
+    const cust = D.custody; const verified = D.evidence.filter(e => e.verify.state === "match").length, changed = D.evidence.filter(e => e.verify.state === "mismatch").length;
+    const top = D.findings.slice().sort((a, b) => SEVRANK[a.severity] - SEVRANK[b.severity] || b.sources - a.sources).filter(f => SEVRANK[f.severity] <= 1).slice(0, 8);
+    const desc = (D.case.description || "").trim();
+    el.innerHTML = `<h1>${esc(D.case.name)}</h1><p class="lede">${desc ? esc(/[.!?]$/.test(desc) ? desc : desc + ".") + " " : ""}Everything here comes from the case database: click any number, bar, row or chip to see the evidence behind it.</p>
+      <div class="kpis">
+        <button class="kpi" data-go="map"><span class="n">${D.evidence.length}</span><span class="l">evidence items · ${verified} re-verified${changed ? `, <b style="color:var(--bad)">${changed} changed</b>` : ""}</span></button>
+        <button class="kpi" data-go="graph"><span class="n">${total}</span><span class="l">findings</span></button>
+        <button class="kpi" data-go="graph" data-arg="sev:critical"><span class="n" style="color:var(--sev-critical)">${(sv.critical || 0) + (sv.high || 0)}</span><span class="l">critical or high</span></button>
+        <button class="kpi" data-go="timeline"><span class="n">${D.events_total.toLocaleString()}</span><span class="l">timeline events</span></button>
+        <button class="kpi" data-go="custody"><span class="n" style="color:${cust.intact ? "var(--ok)" : "var(--bad)"}">${cust.intact ? "Intact" : "Broken"}</span><span class="l">custody · ${cust.entries.length} entries</span></button>
+      </div>
+      <div class="cols">
+        <div>
+          <h2>Findings by severity</h2>
+          ${total ? `<div class="sevbar" role="img" aria-label="Findings by severity">${SEVS.filter(s => sv[s]).map(s =>
+            `<button style="flex:${sv[s]};background:var(--sev-${s})" data-go="graph" data-arg="sev:${s}" title="${sv[s]} ${s}: show in the graph"></button>`).join("")}</div>
+            <div class="legend">${SEVS.filter(s => sv[s]).map(s => `<span><i class="dot" style="background:var(--sev-${s})"></i>${s} <b>${sv[s]}</b></span>`).join("")}</div>` :
+            `<div class="empty"><strong>No findings yet</strong>Run an analysis (<code>mihx01 auto FILE</code>, or any Analyse page in <code>mihx01 ui</code>) and rebuild this page.</div>`}
+          <h2>Needs attention first</h2>
+          ${top.length ? `<div class="attention">${top.map(f => `<button class="finding-row" data-open="finding:${f.id}"><span class="id">${f.id}</span>${sevPill(f.severity)}<span>${esc(f.title)}</span><span class="src">${plural(f.sources, "source")}</span></button>`).join("")}</div>`
+            : `<div class="hint">Nothing critical or high.</div>`}
+        </div>
+        <div>
+          <h2>When things happened</h2>
+          ${D.events.length ? `<canvas id="ov-hist" aria-label="Events over time"></canvas><div class="hint" id="ov-hist-l"></div>` : `<div class="hint">No timeline events yet.</div>`}
+          <h2>Evidence integrity</h2>
+          ${D.evidence.length ? `<table class="grid"><tr><th>ID</th><th>Item</th><th>Works on</th><th>Integrity</th></tr>${D.evidence.map(e => `<tr class="click" data-open="evidence:${e.id}">
+            <td class="mono" style="color:var(--evid)">${e.id}</td><td>${esc(trunc(e.label, 34))}<br><span class="hint">${esc(e.kind)} · ${human(e.size)}</span></td>
+            <td>${e.copy ? '<span style="color:var(--ok)">verified copy</span>' : '<span style="color:var(--gold)">original</span>'}</td>
+            <td>${e.verify.state === "match" ? '<span style="color:var(--ok)">✔ matches</span>' : e.verify.state === "mismatch" ? '<span style="color:var(--bad)">✘ changed</span>' : '<span class="hint">hashed at intake</span>'}</td></tr>`).join("")}</table>`
+            : `<div class="empty"><strong>No evidence yet</strong>Add some with <code>mihx01 evidence add FILE --kind file</code>: it is hashed, copied and the copy proven identical.</div>`}
+          ${D.limitations.length ? `<h2>Limitations recorded</h2><ul style="margin:0;padding-left:18px;color:var(--ink2)">${D.limitations.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </div>
+      <h2>Where to look</h2>
+      <div class="guide">
+        <button data-go="path"><b>${svg("path")}Investigation path</b><span>The findings in the order the events behind them happened: the story of the incident.</span></button>
+        <button data-go="graph"><b>${svg("graph")}Findings graph</b><span>How findings, evidence, events and indicators connect. Findings with many links are the strongest.</span></button>
+        <button data-go="custody"><b>${svg("custody")}Chain of custody</b><span>Every action on the case, each entry hash-linked to the one before. Proof nothing was altered.</span></button>
+      </div>`;
+    this.redraw();
+  },
+  redraw() {
+    const c = $("#ov-hist"); if (!c || !D.events.length) return;
+    const W = c.clientWidth || 500, H = 92, dpr = devicePixelRatio || 1; c.width = W * dpr; c.height = H * dpr; const g = c.getContext("2d"); g.scale(dpr, dpr);
+    const fr = focusRange(D.events.map(e => tms(e.ts))); if (!fr) return; const lo = fr.a, hi = fr.b === fr.a ? fr.a + 36e5 : fr.b; const N = Math.max(10, Math.floor(W / 6));
+    const bins = new Array(N).fill(0), cited = new Array(N).fill(0); const span = Math.max(1, hi - lo);
+    for (const e of D.events) { const t = tms(e.ts); if (!isFinite(t) || t < lo || t > hi) continue; const i = Math.min(N - 1, Math.floor((t - lo) / span * N)); bins[i]++; if (IDX.findingsByEvent.has(e.id)) cited[i]++; }
+    const mx = Math.max(...bins); const bw = W / N;
+    g.fillStyle = css("--line2"); bins.forEach((b, i) => { if (b) { const h = Math.max(2, b / mx * (H - 16)); g.fillRect(i * bw + .5, H - 12 - h, Math.max(1, bw - 1), h); } });
+    g.fillStyle = css("--accent2"); cited.forEach((b, i) => { if (b) { const h = Math.max(2, b / mx * (H - 16)); g.fillRect(i * bw + .5, H - 12 - h, Math.max(1, bw - 1), h); } });
+    g.fillStyle = css("--dim"); g.font = "11px system-ui"; g.fillText(fmt(new Date(lo).toISOString()).slice(0, 16), 0, H - 1);
+    const r = fmt(new Date(hi).toISOString()).slice(0, 16); g.fillText(r, W - g.measureText(r).width, H - 1);
+    $("#ov-hist-l").innerHTML = `<i class="dot" style="background:var(--accent2)"></i>events cited by findings &nbsp; <i class="dot" style="background:var(--line2)"></i>other events · ${dur(span)} shown${fr.out ? ` · <b>${plural(fr.out, "earlier or later event")}</b> outside this window (${esc(fmt(new Date(fr.all.a).toISOString()).slice(0, 10))} → ${esc(fmt(new Date(fr.all.b).toISOString()).slice(0, 10))})` : ""} · click to open the timeline there`;
+    c.style.cursor = "pointer"; c.onclick = ev => { const t = lo + (ev.offsetX / W) * span; go("timeline", new Date(t).toISOString()); };
+  },
+};
+
+/* ------------------------------------------------------------ graph */
+VIEWS.graph = (() => {
+  const KIND = {finding: {shape: "circle", var: null, r: 7}, evidence: {shape: "square", var: "--evid", r: 9}, indicator: {shape: "diamond", var: "--violet", r: 7},
+    event: {shape: "dot", var: "--slate", r: 4.5}, artifact: {shape: "tri", var: "--teal", r: 6}, file: {shape: "square-o", var: "--blue", r: 6}, module: {shape: "ring", var: "--faint", r: 6}};
+  let cv, ctx, W = 0, H = 0, nodes = [], edges = [], byId = new Map(), t = {k: 1, x: 0, y: 0}, sel = null, selEdge = null, hover = null, neigh = new Set();
+  const hiddenKinds = new Set(), hiddenSev = new Set(); let showLabels = true, alpha = 0, raf = 0, col = {};
+  function layout(reset) {
+    const N = D.graph.nodes.length;
+    nodes = D.graph.nodes.map((n, i) => { const a = i / N * Math.PI * 2, R = 60 + Math.sqrt(N) * 22; return {...n, x: Math.cos(a) * R * (n.kind === "evidence" ? .45 : 1) + (Math.random() - .5) * 30,
+      y: Math.sin(a) * R * (n.kind === "evidence" ? .45 : 1) + (Math.random() - .5) * 30, vx: 0, vy: 0, fixed: false}; });
+    byId = new Map(nodes.map(n => [n.id, n]));
+    edges = D.graph.edges.map(e => ({...e, a: byId.get(e.source), b: byId.get(e.target)})).filter(e => e.a && e.b);
+    const deg = new Map(); for (const e of edges) { deg.set(e.a.id, (deg.get(e.a.id) || 0) + 1); deg.set(e.b.id, (deg.get(e.b.id) || 0) + 1); }
+    for (const n of nodes) { n.deg = deg.get(n.id) || 0; n.r = (KIND[n.kind] || KIND.module).r + Math.min(7, Math.sqrt(n.deg) * (n.kind === "evidence" ? 1.6 : .8)); }
+    for (let i = 0; i < 360; i++) tick(1 - i / 360);
+    if (reset !== false) fit();
+  }
+  function tick(a) {
+    const n = nodes.length, rep = 1400;
+    for (let i = 0; i < n; i++) { const p = nodes[i];
+      for (let j = i + 1; j < n; j++) { const q = nodes[j]; let dx = p.x - q.x, dy = p.y - q.y; let d2 = dx * dx + dy * dy || .01; if (d2 > 90000) continue;
+        const f = rep / d2 * a; const d = Math.sqrt(d2); dx /= d; dy /= d; p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f; } }
+    for (const e of edges) { const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, d = Math.sqrt(dx * dx + dy * dy) || .01; const L = e.a.kind === "evidence" || e.b.kind === "evidence" ? 90 : 60;
+      const f = (d - L) * .035 * a; const fx = dx / d * f, fy = dy / d * f; e.a.vx += fx; e.a.vy += fy; e.b.vx -= fx; e.b.vy -= fy; }
+    for (const p of nodes) { p.vx -= p.x * .004 * a; p.vy -= p.y * .004 * a; if (p.fixed) { p.vx = p.vy = 0; continue; } p.vx *= .82; p.vy *= .82;
+      p.x += Math.max(-30, Math.min(30, p.vx)); p.y += Math.max(-30, Math.min(30, p.vy)); }
+  }
+  const visible = n => !hiddenKinds.has(n.kind) && !(n.kind === "finding" && hiddenSev.has(n.severity));
+  function fit(pad = 60) {
+    const vs = nodes.filter(visible); if (!vs.length || !W) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const n of vs) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
+    const k = Math.min(3, Math.min((W - pad * 2) / Math.max(1, x1 - x0), (H - pad * 2) / Math.max(1, y1 - y0)));
+    t = {k, x: W / 2 - (x0 + x1) / 2 * k, y: H / 2 - (y0 + y1) / 2 * k}; draw();
+  }
+  function colors() { col = {line: css("--line2"), dim: css("--dim"), ink: css("--ink"), bg: css("--bg"), panel: css("--panel"), accent: css("--accent2"), focus: css("--focus")};
+    for (const s of SEVS) col["sev-" + s] = css("--sev-" + s); for (const k in KIND) if (KIND[k].var) col[k] = css(KIND[k].var); }
+  const colorOf = n => n.kind === "finding" ? col["sev-" + (n.severity || "info")] : col[n.kind] || col.dim;
+  function shape(n, x, y, r, fill) {
+    ctx.beginPath(); const s = (KIND[n.kind] || KIND.module).shape;
+    if (s === "square" || s === "square-o") { const q = r * .9; ctx.roundRect ? ctx.roundRect(x - q, y - q, q * 2, q * 2, 2.5) : ctx.rect(x - q, y - q, q * 2, q * 2); }
+    else if (s === "diamond") { ctx.moveTo(x, y - r * 1.15); ctx.lineTo(x + r * 1.15, y); ctx.lineTo(x, y + r * 1.15); ctx.lineTo(x - r * 1.15, y); ctx.closePath(); }
+    else if (s === "tri") { ctx.moveTo(x, y - r * 1.1); ctx.lineTo(x + r, y + r * .8); ctx.lineTo(x - r, y + r * .8); ctx.closePath(); }
+    else ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (s === "square-o" || s === "ring") { ctx.lineWidth = 2; ctx.strokeStyle = fill; ctx.fillStyle = col.bg; ctx.fill(); ctx.stroke(); } else { ctx.fillStyle = fill; ctx.fill(); }
+  }
+  function draw() {
+    if (!ctx) return; const dpr = devicePixelRatio || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.translate(t.x, t.y); ctx.scale(t.k, t.k);
+    const focus = sel || hover; const nb = neigh;
+    for (const e of edges) { if (!visible(e.a) || !visible(e.b)) continue;
+      const on = (sel && (e.a.id === sel || e.b.id === sel)) || (selEdge === e); const faded = sel && !on;
+      ctx.globalAlpha = faded ? .08 : on ? 1 : .55; ctx.strokeStyle = on ? col.accent : col.line; ctx.lineWidth = (on ? 2.2 : 1.1) / t.k;
+      ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
+      if (on && t.k > .6 && e.label && (selEdge === e || neigh.size <= 8)) { ctx.globalAlpha = 1; const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2; ctx.font = `${11 / t.k}px system-ui`;
+        const w = ctx.measureText(e.label).width; ctx.fillStyle = col.panel; ctx.fillRect(mx - w / 2 - 3 / t.k, my - 8 / t.k, w + 6 / t.k, 14 / t.k); ctx.fillStyle = col.dim; ctx.textAlign = "center"; ctx.fillText(e.label, mx, my + 3 / t.k); ctx.textAlign = "left"; } }
+    for (const n of nodes) { if (!visible(n)) continue; const faded = sel && n.id !== sel && !nb.has(n.id); ctx.globalAlpha = faded ? .15 : 1;
+      shape(n, n.x, n.y, n.r, colorOf(n));
+      if (n.id === sel || n.id === hover || n.matched) { ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4 / t.k, 0, Math.PI * 2); ctx.lineWidth = 2 / t.k; ctx.strokeStyle = n.id === sel ? col.focus : col.accent; ctx.stroke(); } }
+    ctx.restore();
+    // labels in screen space, most important first; a label that would overlap one already drawn is skipped
+    ctx.globalAlpha = 1; ctx.font = "12px system-ui"; ctx.lineJoin = "round";
+    const prio = n => n.id === sel || n.id === hover ? 0 : n.matched ? 1 : nb.has(n.id) ? 2 : n.kind === "evidence" ? 3 :
+      n.kind === "finding" ? 4 + SEVRANK[n.severity] : n.kind === "indicator" ? 6 : 9;
+    const cand = nodes.filter(n => visible(n) && (!sel || n.id === sel || nb.has(n.id)) &&
+      (prio(n) <= 3 || (showLabels && (t.k > 1.6 || (n.kind === "finding" && SEVRANK[n.severity] <= 1) || n.kind === "indicator" || (t.k > .9 && n.kind === "finding")))))
+      .sort((a, b) => prio(a) - prio(b) || b.deg - a.deg);
+    const placed = [];
+    for (const n of cand) {
+      const big = n.id === sel || n.id === hover;
+      const label = trunc(n.label, big ? 90 : t.k > 1.6 ? 46 : 30); const w = ctx.measureText(label).width;
+      const sx = n.x * t.k + t.x + n.r * t.k + 5, sy = n.y * t.k + t.y + 4; const box = [sx - 2, sy - 12, sx + w + 2, sy + 4];
+      if (box[2] < 0 || box[0] > W || box[3] < 0 || box[1] > H) continue;
+      if (!big && placed.some(p => box[0] < p[2] && box[2] > p[0] && box[1] < p[3] && box[3] > p[1])) continue;
+      placed.push(box);
+      ctx.strokeStyle = col.bg; ctx.lineWidth = 4; ctx.strokeText(label, sx, sy); ctx.fillStyle = n.kind === "evidence" ? col.evidence : col.ink; ctx.fillText(label, sx, sy);
+    }
+    $("#g-zoom").textContent = Math.round(t.k * 100) + "%";
+  }
+  function loop() { if (alpha > .01) { tick(alpha); alpha *= .96; draw(); raf = requestAnimationFrame(loop); } else raf = 0; }
+  const reheat = a => { alpha = Math.max(alpha, a); if (!raf) raf = requestAnimationFrame(loop); };
+  const toWorld = (sx, sy) => [(sx - t.x) / t.k, (sy - t.y) / t.k];
+  function nodeAt(sx, sy) { const [x, y] = toWorld(sx, sy); let best = null, bd = Infinity;
+    for (const n of nodes) { if (!visible(n)) continue; const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 5 / t.k && d < bd) { bd = d; best = n; } } return best; }
+  function edgeAt(sx, sy) { const [x, y] = toWorld(sx, sy); let best = null, bd = 6 / t.k;
+    for (const e of edges) { if (!visible(e.a) || !visible(e.b)) continue; const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, L = dx * dx + dy * dy || 1;
+      const u = Math.max(0, Math.min(1, ((x - e.a.x) * dx + (y - e.a.y) * dy) / L)); const d = Math.hypot(e.a.x + u * dx - x, e.a.y + u * dy - y); if (d < bd) { bd = d; best = e; } } return best; }
+  function zoomAt(f, sx = W / 2, sy = H / 2) { const k = Math.max(.08, Math.min(8, t.k * f)); t.x = sx - (sx - t.x) * (k / t.k); t.y = sy - (sy - t.y) * (k / t.k); t.k = k; draw(); }
+  function select(id, center) {
+    sel = id; selEdge = null; neigh = new Set(); if (id) for (const e of edges) { if (e.a.id === id) neigh.add(e.b.id); if (e.b.id === id) neigh.add(e.a.id); }
+    if (id && center) { const n = byId.get(id); if (n) { if (hiddenKinds.has(n.kind)) { hiddenKinds.delete(n.kind); syncChips(); } t.k = Math.max(t.k, 1.4); t.x = W / 2 - n.x * t.k; t.y = H / 2 - n.y * t.k; } }
+    draw();
+  }
+  function resize() { if (!cv) return; const r = cv.parentElement.getBoundingClientRect(); if (W && r.width) { t.x += (r.width - W) / 2; t.y += (r.height - H) / 2; } W = r.width; H = r.height; const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; draw(); }
+  function syncChips() { document.querySelectorAll("#v-graph [data-kind]").forEach(c => c.setAttribute("aria-pressed", !hiddenKinds.has(c.dataset.kind)));
+    document.querySelectorAll("#v-graph [data-sev]").forEach(c => c.setAttribute("aria-pressed", !hiddenSev.has(c.dataset.sev))); }
+  const kindsPresent = () => Object.keys(KIND).filter(k => D.graph.nodes.some(n => n.kind === k));
+  function build() {
+    const el = $("#v-graph");
+    if (!D.graph.nodes.length) { el.classList.remove("canvasview"); el.innerHTML = `<h1>Findings graph</h1><div class="empty"><strong>Nothing to connect yet</strong>The graph shows findings and the evidence, events and indicators that support them. Add evidence and run an analysis, then rebuild with <code>mihx01 explore</code>.</div>`; return; }
+    const sevCount = D.severity;
+    el.innerHTML = `<div class="toolbar">
+      <div class="search">${svg("search")}<input id="g-q" placeholder="Search the graph  ( / )" aria-label="Search the graph" autocomplete="off"><div class="results" id="g-res"></div></div>
+      <div class="spacer"></div>
+      <button class="btn" id="g-labels" title="Show labels for all nodes when zoomed out (L)">${svg("label")}Labels</button>
+      <button class="btn" id="g-fit" title="Fit everything on screen (F)">${svg("fit")}Fit</button>
+      <button class="btn" id="g-reset" title="Re-run the layout and reset the view (0)">${svg("reset")}Reset</button>
+      <button class="btn" id="g-full" title="Full screen (Shift+F)">${svg("full")}Full screen</button>
+    </div>
+    <div class="toolbar legendbar"><span class="hint">Show</span>
+      ${kindsPresent().map(k => `<button class="chip" data-kind="${k}" aria-pressed="true" title="Show or hide ${KIND_NAME[k].toLowerCase()} nodes"><i style="background:${k === "finding" ? "var(--sev-high)" : `var(${KIND[k].var})`};${["file", "module"].includes(k) ? "border:2px solid var(" + KIND[k].var + ");background:transparent" : ""}"></i>${KIND_NAME[k]}</button>`).join("")}
+      <span class="sep"></span>
+      ${SEVS.filter(s => sevCount[s]).map(s => `<button class="chip" data-sev="${s}" aria-pressed="true" title="Show or hide ${s} findings"><i style="background:var(--sev-${s});border-radius:50%"></i>${s} ${sevCount[s]}</button>`).join("")}
+      <span class="hint" style="margin-left:auto">click a chip to hide or show</span>
+    </div>
+    <div class="stage fs" id="g-stage"><canvas id="g-cv" tabindex="0" aria-label="Findings graph: drag to pan, scroll to zoom, click a node or line for details"></canvas>
+      <div class="overlay">Drag to pan · scroll or +/− to zoom · drag a node to move it · click a node or line for details · <span id="g-zoom"></span></div>
+      <div class="zoomctl"><button class="iconbtn" id="g-in" title="Zoom in (+)" aria-label="Zoom in">${svg("plus")}</button><button class="iconbtn" id="g-out" title="Zoom out (−)" aria-label="Zoom out">${svg("minus")}</button></div>
+      <div class="tip" id="g-tip"></div></div>`;
+    cv = $("#g-cv"); ctx = cv.getContext("2d"); colors();
+    new ResizeObserver(resize).observe($("#g-stage"));
+    resize(); layout();
+    let drag = null, moved = false, start = null;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); moved = false; start = [e.offsetX, e.offsetY];
+      const n = nodeAt(e.offsetX, e.offsetY); drag = n ? {n} : {pan: [t.x, t.y]}; cv.classList.add("grabbing"); });
+    cv.addEventListener("pointermove", e => {
+      if (drag) { const dx = e.offsetX - start[0], dy = e.offsetY - start[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; if (!moved) return;
+        if (drag.n) { const [x, y] = toWorld(e.offsetX, e.offsetY); drag.n.x = x; drag.n.y = y; drag.n.fixed = true; reheat(.15); draw(); }
+        else { t.x = drag.pan[0] + dx; t.y = drag.pan[1] + dy; draw(); } return; }
+      const n = nodeAt(e.offsetX, e.offsetY); const id = n ? n.id : null; const tip = $("#g-tip");
+      if (id !== hover) { hover = id; draw(); }
+      if (n) { tip.style.display = "block"; tip.innerHTML = `<b>${esc(trunc(n.label, 80))}</b><br><span class="hint">${KIND_NAME[n.kind] || n.kind}${n.severity ? " · " + n.severity : ""}${n.ts ? " · " + fmt(n.ts) : ""} · ${n.deg} link${n.deg === 1 ? "" : "s"}</span>`;
+        tip.style.left = Math.min(W - 350, e.offsetX + 14) + "px"; tip.style.top = (e.offsetY + 14) + "px"; cv.style.cursor = "pointer"; }
+      else { tip.style.display = "none"; cv.style.cursor = edgeAt(e.offsetX, e.offsetY) ? "pointer" : ""; }
+    });
+    cv.addEventListener("pointerup", e => { cv.classList.remove("grabbing"); const d = drag; drag = null; if (moved) return;
+      const n = d && d.n; if (n) { openItem("node:" + n.id); return; }
+      const ed = edgeAt(e.offsetX, e.offsetY); if (ed) { sel = null; neigh = new Set(); selEdge = ed; draw(); openItem("edge:" + ed.source + "\u0001" + ed.target); return; }
+      closeDetails(); });
+    cv.addEventListener("dblclick", e => { const n = nodeAt(e.offsetX, e.offsetY); if (n) { n.fixed = false; reheat(.2); toast("Node released"); } else zoomAt(1.6, e.offsetX, e.offsetY); });
+    cv.addEventListener("pointerleave", () => { hover = null; $("#g-tip").style.display = "none"; draw(); });
+    cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0015), e.offsetX, e.offsetY); }, {passive: false});
+    cv.addEventListener("keydown", e => { const s = 60; const m = {ArrowLeft: [s, 0], ArrowRight: [-s, 0], ArrowUp: [0, s], ArrowDown: [0, -s]}[e.key];
+      if (m) { t.x += m[0]; t.y += m[1]; draw(); e.preventDefault(); } });
+    $("#g-in").onclick = () => zoomAt(1.3); $("#g-out").onclick = () => zoomAt(1 / 1.3);
+    $("#g-fit").onclick = () => fit(); $("#g-reset").onclick = () => { closeDetails(); hiddenKinds.clear(); hiddenSev.clear(); syncChips(); layout(); toast("Layout and view reset"); };
+    $("#g-full").onclick = () => full($("#g-stage"));
+    $("#g-labels").onclick = () => { showLabels = !showLabels; $("#g-labels").classList.toggle("primary", !showLabels); toast(showLabels ? "Labels appear as you zoom in" : "Labels only on hover and selection"); draw(); };
+    el.querySelectorAll("[data-kind]").forEach(c => c.onclick = () => { const k = c.dataset.kind; hiddenKinds.has(k) ? hiddenKinds.delete(k) : hiddenKinds.add(k); syncChips(); draw(); });
+    el.querySelectorAll("[data-sev]").forEach(c => c.onclick = () => { const k = c.dataset.sev; hiddenSev.has(k) ? hiddenSev.delete(k) : hiddenSev.add(k); syncChips(); draw(); });
+    // search
+    const q = $("#g-q"), res = $("#g-res"); let found = [], on = 0;
+    const paint = () => res.innerHTML = found.map((n, i) => `<button class="${i === on ? "on" : ""}" data-i="${i}"><span class="k">${KIND_NAME[n.kind] || n.kind}</span><span>${n.severity ? sevPill(n.severity) + " " : ""}${esc(trunc(n.label, 70))}</span></button>`).join("") || `<button disabled><span class="hint">No match</span></button>`;
+    q.addEventListener("input", () => { const s = q.value.trim().toLowerCase(); nodes.forEach(n => n.matched = false);
+      if (!s) { res.classList.remove("show"); draw(); return; }
+      found = nodes.filter(n => (n.label + " " + n.id + " " + (n.detail || "")).toLowerCase().includes(s)); found.forEach(n => n.matched = true);
+      const rank = n => n.id.toLowerCase() === s || n.id.toLowerCase() === "ioc:" + s ? -1 : n.label.toLowerCase().startsWith(s) ? 0 : n.kind === "finding" ? 1 + SEVRANK[n.severity] : 7;
+      found.sort((a, b) => rank(a) - rank(b)); found = found.slice(0, 9); on = 0; paint(); res.classList.add("show"); draw(); });
+    q.addEventListener("keydown", e => { if (e.key === "ArrowDown") { on = Math.min(found.length - 1, on + 1); paint(); e.preventDefault(); } else if (e.key === "ArrowUp") { on = Math.max(0, on - 1); paint(); e.preventDefault(); }
+      else if (e.key === "Enter" && found[on]) { pick(found[on]); } else if (e.key === "Escape") { q.value = ""; q.dispatchEvent(new Event("input")); q.blur(); } });
+    res.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) pick(found[+b.dataset.i]); });
+    const pick = n => { res.classList.remove("show"); select(n.id, true); openItem("node:" + n.id); };
+    document.addEventListener("click", e => { if (!e.target.closest(".search")) res.classList.remove("show"); });
+  }
+  return {build, redraw() { if (ctx) { colors(); draw(); } },
+    show(arg) { resize(); if (!arg) return;
+      if (arg.startsWith("sev:")) { const s = arg.slice(4); hiddenSev.clear(); SEVS.forEach(x => { if (s === "critical" ? SEVRANK[x] > 1 : x !== s) hiddenSev.add(x); }); syncChips(); fit(); toast(s === "critical" ? "Showing critical and high findings" : "Showing " + s + " findings"); }
+      else if (byId.has(arg)) { select(arg, true); openItem("node:" + arg); } },
+    onSelect(ref) { if (!ctx) return; if (!ref) { sel = null; selEdge = null; neigh = new Set(); draw(); return; }
+      const [k, ...r] = ref.split(":"); const id = r.join(":"); const nid = k === "node" ? id : k === "finding" || k === "evidence" ? id : k === "event" ? "event:" + id : k === "indicator" ? "ioc:" + id.toLowerCase() : null;
+      if (nid && byId.has(nid)) select(nid, false); },
+    keys(e) { const tag = (e.target.tagName || "").toLowerCase(); if (tag === "input") return false;
+      if (e.key === "/") { $("#g-q").focus(); return true; } if (e.key === "+" || e.key === "=") { zoomAt(1.3); return true; } if (e.key === "-") { zoomAt(1 / 1.3); return true; }
+      if (e.key === "f") { fit(); return true; } if (e.key === "F") { full($("#g-stage")); return true; } if (e.key === "0") { $("#g-reset").click(); return true; } if (e.key === "l") { $("#g-labels").click(); return true; } return false; }};
+})();
+
+function full(el) { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast("Full screen is not allowed here")); }
+
+/* ------------------------------------------------------------ timeline */
+VIEWS.timeline = (() => {
+  let cv, ctx, ov, octx, W = 0, H = 0, lo = 0, hi = 1, v0 = 0, v1 = 1, lanes = [], laneOf = new Map(), evs = [], hidden = new Set(), onlyCited = false, query = "", evFilter = null, sel = null, hover = null, col = {};
+  const LANEW = 168, AXIS = 30, ROW = 30;
+  const LANE_COL = ["--accent2", "--gold", "--teal", "--violet", "--blue", "--ok", "--sev-low", "--accent"];
+  function colors() { col = {line: css("--line"), line2: css("--line2"), dim: css("--dim"), ink: css("--ink"), bg: css("--bg"), panel: css("--panel"), panel2: css("--panel2"), accent: css("--accent2"), focus: css("--focus")};
+    lanes.forEach((l, i) => l.color = css(LANE_COL[i % LANE_COL.length])); for (const s of SEVS) col["sev-" + s] = css("--sev-" + s); }
+  function filtered() { return D.events.filter(e => !hidden.has(e.artifact) && (!onlyCited || IDX.findingsByEvent.has(e.id)) && (!evFilter || e.evidence === evFilter) &&
+    (!query || (e.action + " " + e.subject + " " + e.detail + " " + e.artifact).toLowerCase().includes(query))); }
+  const X = t => LANEW + (t - v0) / (v1 - v0) * (W - LANEW - 16);
+  const T = x => v0 + (x - LANEW) / (W - LANEW - 16) * (v1 - v0);
+  const STEPS = [1e3, 5e3, 15e3, 6e4, 3e5, 9e5, 36e5, 3 * 36e5, 6 * 36e5, 12 * 36e5, 864e5, 7 * 864e5, 30 * 864e5, 91 * 864e5, 365 * 864e5];
+  function draw() {
+    if (!ctx) return; const dpr = devicePixelRatio || 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const vis = lanes.filter(l => !hidden.has(l.name));
+    // lanes
+    vis.forEach((l, i) => { const y = AXIS + i * ROW; ctx.fillStyle = i % 2 ? col.bg : col.panel2; ctx.globalAlpha = .55; ctx.fillRect(0, y, W, ROW); ctx.globalAlpha = 1;
+      ctx.fillStyle = l.color; ctx.fillRect(10, y + 11, 8, 8); ctx.fillStyle = col.ink; ctx.font = "12.5px system-ui"; ctx.fillText(trunc(l.name, 18), 24, y + 19);
+      ctx.fillStyle = col.dim; ctx.font = "11px system-ui"; const c = String(l.count); ctx.fillText(c, LANEW - 10 - ctx.measureText(c).width, y + 19); });
+    // axis
+    const span = v1 - v0, step = STEPS.find(s => span / s <= 9) || STEPS[STEPS.length - 1];
+    ctx.strokeStyle = col.line; ctx.fillStyle = col.dim; ctx.font = "11px system-ui"; ctx.lineWidth = 1;
+    for (let tk = Math.ceil(v0 / step) * step; tk <= v1; tk += step) { const x = X(tk); ctx.beginPath(); ctx.moveTo(x, AXIS - 6); ctx.lineTo(x, AXIS + vis.length * ROW); ctx.stroke();
+      const s = new Date(tk).toISOString(); const lab = step >= 864e5 ? s.slice(0, 10) : step >= 6e4 ? s.slice(5, 16).replace("T", " ") : s.slice(11, 19); ctx.fillText(lab, x + 3, AXIS - 10); }
+    ctx.fillStyle = col.panel; ctx.fillRect(0, 0, LANEW - 4, AXIS - 2); ctx.fillStyle = col.dim; ctx.fillText("UTC", 10, AXIS - 10);
+    // events
+    const stack = new Map();
+    for (const e of evs) { const t = tms(e.ts); if (t < v0 || t > v1) continue; const li = vis.findIndex(l => l.name === e.artifact); if (li < 0) continue;
+      const x = X(t), y = AXIS + li * ROW + ROW / 2; const fs = IDX.findingsByEvent.get(e.id);
+      const sk = li + ":" + Math.round(x / 7); const st = stack.get(sk); st ? st.n++ : stack.set(sk, {n: 1, x, y});
+      ctx.beginPath(); ctx.arc(x, y, fs ? 5.5 : 4, 0, Math.PI * 2); ctx.fillStyle = laneOf.get(e.artifact).color; ctx.globalAlpha = .9; ctx.fill(); ctx.globalAlpha = 1;
+      if (fs) { ctx.lineWidth = 2; ctx.strokeStyle = col["sev-" + (worstSev(fs) || "info")]; ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.stroke(); }
+      if (sel === e.id || hover === e.id) { ctx.lineWidth = 2; ctx.strokeStyle = col.focus; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.stroke(); } }
+    ctx.font = "bold 10.5px system-ui"; ctx.textAlign = "center";
+    for (const st of stack.values()) if (st.n > 1) { const txt = String(st.n), w = Math.max(15, ctx.measureText(txt).width + 8);
+      ctx.fillStyle = col.ink; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(st.x + 7, st.y - 15, w, 13, 6.5) : ctx.rect(st.x + 7, st.y - 15, w, 13); ctx.fill();
+      ctx.fillStyle = col.bg; ctx.fillText(txt, st.x + 7 + w / 2, st.y - 5); }
+    ctx.textAlign = "left";
+    ctx.fillStyle = col.line2; ctx.fillRect(LANEW - 4, AXIS, 1, vis.length * ROW);
+    drawOverview(); list();
+    const hidden_ = evs.filter(e => { const t = tms(e.ts); return t < v0 || t > v1; }).length;
+    $("#t-range").innerHTML = `${esc(fmt(new Date(v0).toISOString()))} → ${esc(fmt(new Date(v1).toISOString()))} UTC · ${dur(v1 - v0)} shown` +
+      (hidden_ ? ` · <b style="color:var(--accent2)">${plural(hidden_, "event")} outside this window</b>${outside && hidden_ === outside ? " (far from the rest)" : ""} · <button class="copy" id="t-all" title="Zoom out to the first and last event">show all time</button>` : "");
+    const ab = $("#t-all"); if (ab) ab.onclick = () => fit(true);
+  }
+  function drawOverview() {
+    const w = ov.clientWidth, h = 40, dpr = devicePixelRatio || 1; ov.width = w * dpr; ov.height = h * dpr; octx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.clearRect(0, 0, w, h);
+    const fr = focusRange(evs.map(e => tms(e.ts))) || {a: lo, b: hi}; const pad = Math.max(6e4, (fr.b - fr.a) * .04);
+    od0 = Math.min(fr.a - pad, v0); od1 = Math.max(fr.b + pad, v1); const lo_ = od0, span = Math.max(1, od1 - od0);
+    const N = Math.max(20, Math.floor(w / 4)), bins = new Array(N).fill(0);
+    for (const e of evs) { const i = Math.floor((tms(e.ts) - lo_) / span * N); if (i >= 0 && i < N) bins[i]++; }
+    const mx = Math.max(1, ...bins); octx.fillStyle = col.line2; bins.forEach((b, i) => { if (b) { const bh = Math.max(2, b / mx * (h - 6)); octx.fillRect(i * w / N, h - bh, Math.max(1, w / N - 1), bh); } });
+    const a = (v0 - lo_) / span * w, b = (v1 - lo_) / span * w; octx.fillStyle = col.accent; octx.globalAlpha = .18; octx.fillRect(a, 0, Math.max(3, b - a), h); octx.globalAlpha = 1;
+    octx.strokeStyle = col.accent; octx.lineWidth = 1.5; octx.strokeRect(a + .5, .5, Math.max(3, b - a) - 1, h - 1);
+  }
+  function list() {
+    const inView = evs.filter(e => { const t = tms(e.ts); return t >= v0 && t <= v1; }); const n = inView.length;
+    $("#t-count").textContent = `${n.toLocaleString()} of ${evs.length.toLocaleString()} filtered events in view${D.events_total > D.events.length ? ` · page shows the first ${D.events.length.toLocaleString()} of ${D.events_total.toLocaleString()}` : ""}`;
+    $("#t-rows").innerHTML = inView.slice(0, 400).map(e => { const fs = IDX.findingsByEvent.get(e.id) || [];
+      return `<tr class="click" data-open="event:${e.id}"${sel === e.id ? ' style="outline:2px solid var(--focus)"' : ""}><td class="mono" style="white-space:nowrap">${esc(fmt(e.ts))}</td><td><i class="dot" style="background:${laneOf.get(e.artifact)?.color}"></i>${esc(e.artifact)}</td><td>${esc(e.action)}</td><td>${esc(trunc(e.subject, 70))}</td><td>${evChip(e.evidence)}</td><td>${fs.map(id => `<button class="evchip" style="color:var(--sev-${IDX.f.get(id).severity})" data-open="finding:${id}">${id}</button>`).join(" ")}</td></tr>`; }).join("")
+      || `<tr><td colspan="6" class="hint" style="padding:20px">No events in this window. Zoom out, clear the filters, or press Fit.</td></tr>`;
+    if (n > 400) $("#t-rows").insertAdjacentHTML("beforeend", `<tr><td colspan="6" class="hint">… ${(n - 400).toLocaleString()} more in this window: zoom in to narrow it down.</td></tr>`);
+  }
+  function setH() { const vis = lanes.filter(l => !hidden.has(l.name)).length; H = AXIS + vis * ROW + 6; cv.style.height = H + "px"; W = cv.clientWidth; const dpr = devicePixelRatio || 1; cv.width = W * dpr; cv.height = H * dpr; }
+  let outside = 0, od0 = 0, od1 = 1;
+  function fit(all) { const fr = focusRange(evs.map(e => tms(e.ts))); if (!fr) { v0 = lo; v1 = hi; outside = 0; draw(); return; }
+    const a = all ? fr.all.a : fr.a, b = all ? fr.all.b : fr.b, pad = Math.max(6e4, (b - a) * .04); v0 = a - pad; v1 = b + pad; outside = all ? 0 : fr.out; draw(); }
+  function refilter(keepView) { evs = filtered(); lanes.forEach(l => l.count = evs.filter(e => e.artifact === l.name).length); setH(); keepView ? draw() : fit(); }
+  function zoom(f, x) { const t = x == null ? (v0 + v1) / 2 : T(x); const span = Math.max(2e3, Math.min((hi - lo) * 4 + 864e5, (v1 - v0) * f)); const r = (t - v0) / (v1 - v0); v0 = t - span * r; v1 = v0 + span; draw(); }
+  function centre(ts) { const t = tms(ts); if (!isFinite(t)) return; const span = Math.min(v1 - v0, 6 * 36e5); v0 = t - span / 2; v1 = t + span / 2; draw(); }
+  function eventAt(x, y) { const vis = lanes.filter(l => !hidden.has(l.name)); const li = Math.floor((y - AXIS) / ROW); if (li < 0 || li >= vis.length || x < LANEW) return null;
+    let best = null, bd = 9; for (const e of evs) { if (e.artifact !== vis[li].name) continue; const d = Math.abs(X(tms(e.ts)) - x); if (d < bd) { bd = d; best = e; } } return best; }
+  function build() {
+    const el = $("#v-timeline");
+    if (!D.events.length) { el.classList.remove("canvasview"); el.innerHTML = `<h1>Timeline</h1><div class="empty"><strong>No timeline events yet</strong>Events come from analyses that read times: Windows artifacts (<code>mihx01 windows ingest</code>), Linux logs, browser history, shortcuts, the disk timeline, live response. Run one, then rebuild with <code>mihx01 explore</code>.</div>`; return; }
+    const names = [...new Set(D.events.map(e => e.artifact))]; lanes = names.map(n => ({name: n, count: 0})).sort((a, b) => a.name.localeCompare(b.name)); laneOf = new Map(lanes.map(l => [l.name, l]));
+    const ts = D.events.map(e => tms(e.ts)).filter(isFinite); lo = Math.min(...ts); hi = Math.max(...ts); if (hi === lo) { lo -= 36e5; hi += 36e5; }
+    el.innerHTML = `<div class="toolbar">
+      <div class="search">${svg("search")}<input id="t-q" placeholder="Filter events: user, file, IP, action…" aria-label="Filter events" autocomplete="off"></div>
+      <label class="chip" title="Only events that a finding cites as support"><input type="checkbox" id="t-cited" style="margin:0"> cited by findings</label>
+      <select id="t-ev" class="btn" aria-label="Only events from one evidence item"><option value="">all evidence</option>${D.evidence.filter(e => IDX.eventsByEv.has(e.id)).map(e => `<option value="${e.id}">${e.id} ${esc(trunc(e.label, 26))}</option>`).join("")}</select>
+      <div class="spacer"></div>
+      <button class="btn" id="t-in" title="Zoom in (+)">${svg("plus")}</button><button class="btn" id="t-out" title="Zoom out (−)">${svg("minus")}</button>
+      <button class="btn" id="t-fit" title="Fit all filtered events (F)">${svg("fit")}Fit</button>
+      <button class="btn" id="t-reset" title="Clear every filter (0)">${svg("reset")}Reset</button>
+      <button class="btn" id="t-full" title="Full screen (Shift+F)">${svg("full")}Full screen</button></div>
+    <div class="fs" id="t-fs" style="flex:1;min-height:0;overflow:auto;padding:12px 16px 30px;background:var(--bg)">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px" id="t-lanes"></div>
+      <canvas id="t-ov" style="width:100%;height:40px;display:block;cursor:ew-resize;border-radius:6px" aria-label="Whole time range: drag to move the window"></canvas>
+      <div class="hint" id="t-range" style="margin:6px 0 8px"></div>
+      <div style="position:relative"><canvas id="t-cv" tabindex="0" style="width:100%;display:block;cursor:grab;touch-action:none" aria-label="Timeline lanes: drag to pan, scroll to zoom, click an event for details"></canvas><div class="tip" id="t-tip"></div></div>
+      <div class="legend" style="margin:10px 0 14px"><span><i class="dot" style="border:2px solid var(--sev-critical);background:transparent"></i>ring = cited by a finding, coloured by its severity</span><span>number = events at the same moment: zoom in to separate them</span><span>Drag to pan · scroll or +/− to zoom · click a dot or row for details</span></div>
+      <div class="hint" id="t-count" style="margin-bottom:6px"></div>
+      <table class="grid"><thead><tr><th>Time (UTC)</th><th>Artifact</th><th>Action</th><th>Subject</th><th>Evidence</th><th>Findings</th></tr></thead><tbody id="t-rows"></tbody></table></div>`;
+    cv = $("#t-cv"); ctx = cv.getContext("2d"); ov = $("#t-ov"); octx = ov.getContext("2d"); colors();
+    $("#t-lanes").innerHTML = lanes.map(l => `<button class="chip" data-lane="${esc(l.name)}" aria-pressed="true" title="Show or hide ${esc(l.name)}"><i style="background:${l.color}"></i>${esc(l.name)}</button>`).join("");
+    $("#t-lanes").onclick = e => { const c = e.target.closest("[data-lane]"); if (!c) return; const n = c.dataset.lane; hidden.has(n) ? hidden.delete(n) : hidden.add(n); c.setAttribute("aria-pressed", !hidden.has(n)); refilter(true); };
+    let qt; $("#t-q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim().toLowerCase(); refilter(); }, 150); };
+    $("#t-cited").onchange = e => { onlyCited = e.target.checked; refilter(); };
+    $("#t-ev").onchange = e => { evFilter = e.target.value || null; refilter(); };
+    $("#t-in").onclick = () => zoom(1 / 1.6); $("#t-out").onclick = () => zoom(1.6); $("#t-fit").onclick = () => fit(); $("#t-full").onclick = () => full($("#t-fs"));
+    $("#t-reset").onclick = reset;
+    let drag = null, moved = false;
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); drag = {x: e.offsetX, v0, v1}; moved = false; cv.style.cursor = "grabbing"; });
+    cv.addEventListener("pointermove", e => { const tip = $("#t-tip");
+      if (drag) { const dx = e.offsetX - drag.x; if (Math.abs(dx) > 3) moved = true; const dt = dx / (W - LANEW - 16) * (drag.v1 - drag.v0); v0 = drag.v0 - dt; v1 = drag.v1 - dt; draw(); return; }
+      const ev = eventAt(e.offsetX, e.offsetY); const id = ev ? ev.id : null; if (id !== hover) { hover = id; draw(); }
+      if (ev) { const fs = IDX.findingsByEvent.get(ev.id) || []; tip.style.display = "block"; tip.innerHTML = `<b>${esc(ev.action)}</b> · ${esc(ev.artifact)}<br><span class="mono">${esc(fmt(ev.ts))} UTC</span><br>${esc(trunc(ev.subject, 80))}${fs.length ? `<br><span style="color:var(--accent2)">cited by ${fs.join(", ")}</span>` : ""}`;
+        tip.style.left = Math.min(W - 350, e.offsetX + 14) + "px"; tip.style.top = (e.offsetY + 14) + "px"; cv.style.cursor = "pointer"; } else { tip.style.display = "none"; cv.style.cursor = "grab"; } });
+    cv.addEventListener("pointerup", e => { const was = moved; drag = null; cv.style.cursor = "grab"; if (was) return; const ev = eventAt(e.offsetX, e.offsetY); if (ev) openItem("event:" + ev.id); });
+    cv.addEventListener("pointerleave", () => { hover = null; $("#t-tip").style.display = "none"; draw(); });
+    cv.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .0016), e.offsetX); }, {passive: false});
+    cv.addEventListener("keydown", e => { const s = (v1 - v0) * .15; if (e.key === "ArrowLeft") { v0 -= s; v1 -= s; draw(); e.preventDefault(); } if (e.key === "ArrowRight") { v0 += s; v1 += s; draw(); e.preventDefault(); } });
+    let odrag = null;
+    ov.addEventListener("pointerdown", e => { ov.setPointerCapture(e.pointerId); const w = ov.clientWidth, t = od0 + e.offsetX / w * (od1 - od0), span = v1 - v0;
+      if (t < v0 || t > v1) { v0 = t - span / 2; v1 = t + span / 2; draw(); } odrag = {x: e.offsetX, v0, v1, d: od1 - od0}; });
+    ov.addEventListener("pointermove", e => { if (!odrag) return; const dt = (e.offsetX - odrag.x) / ov.clientWidth * odrag.d; v0 = odrag.v0 + dt; v1 = odrag.v1 + dt; draw(); });
+    ov.addEventListener("pointerup", () => odrag = null);
+    new ResizeObserver(() => { setH(); draw(); }).observe($("#t-fs"));
+    refilter();
+  }
+  function reset() { hidden.clear(); query = ""; onlyCited = false; evFilter = null; $("#t-q").value = ""; $("#t-cited").checked = false; $("#t-ev").value = "";
+    document.querySelectorAll("#t-lanes .chip").forEach(c => c.setAttribute("aria-pressed", "true")); refilter(); }
+  return {build, redraw() { if (ctx) { colors(); document.querySelectorAll("#t-lanes .chip i").forEach((i, k) => i.style.background = lanes[k].color); draw(); } },
+    show(arg) { if (!ctx) return; setH(); if (!arg) { draw(); return; }
+      if (arg.startsWith("ev:")) { reset(); evFilter = arg.slice(3); $("#t-ev").value = evFilter; refilter(); toast("Showing events from " + evFilter); }
+      else centre(arg); },
+    onSelect(ref) { if (!ctx) return; sel = ref && ref.startsWith("event:") ? +ref.slice(6) : null; draw(); },
+    keys(e) { if ((e.target.tagName || "").toLowerCase() === "input") return false; if (e.key === "+" || e.key === "=") { zoom(1 / 1.6); return true; } if (e.key === "-") { zoom(1.6); return true; }
+      if (e.key === "f") { fit(); return true; } if (e.key === "a") { fit(true); return true; } if (e.key === "F") { full($("#t-fs")); return true; } if (e.key === "0") { reset(); return true; } if (e.key === "/") { $("#t-q").focus(); return true; } return false; }};
+})();
+
+/* ------------------------------------------------------------ investigation path */
+VIEWS.path = {
+  min: "low",
+  build() { this.render(); },
+  render() {
+    const el = $("#v-path"); const minR = SEVRANK[this.min];
+    const dated = D.findings.filter(f => f.first && SEVRANK[f.severity] <= minR).sort((a, b) => a.first < b.first ? -1 : a.first > b.first ? 1 : SEVRANK[a.severity] - SEVRANK[b.severity]);
+    const undated = D.findings.filter(f => !f.first && SEVRANK[f.severity] <= minR);
+    let out = `<h1>Investigation path</h1><p class="lede">Each finding placed at the time of the earliest event that supports it. Read top to bottom: this is the order things happened on the evidence, not the order they were analysed.</p>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap"><span class="hint">Show findings of at least</span>
+      ${["critical", "high", "medium", "low"].map(s => `<button class="chip" data-min="${s}" aria-pressed="${SEVRANK[s] <= minR}">${s}</button>`).join("")}
+      <span class="hint">· ${plural(dated.length, "step")} anchored in time${undated.length ? `, ${undated.length} without a timed event` : ""}</span></div>`;
+    if (!D.findings.length) out += `<div class="empty"><strong>No findings yet</strong>Once analyses record findings linked to timeline events, they appear here in the order they happened.</div>`;
+    else if (!dated.length) out += `<div class="empty"><strong>No finding is linked to a timed event at this level</strong>Lower the severity filter, or run analyses that link findings to events (Windows artifacts, logs, detection rules).</div>`;
+    else {
+      out += `<div class="story">`; let prev = null;
+      for (const f of dated) {
+        const t = tms(f.first); if (prev != null && t - prev > 0) out += `<div class="gap">+ ${dur(t - prev)}</div>`; prev = t;
+        const evs = f.events.map(i => IDX.event.get(i)).filter(Boolean).sort((a, b) => a.ts < b.ts ? -1 : 1);
+        const evids = [...new Set([...f.evidence, ...evs.map(e => e.evidence).filter(Boolean)])];
+        out += `<div class="step"><div class="when"><b class="mono">${esc(fmt(f.first).slice(11))}</b><span>${esc(fmt(f.first).slice(0, 10))}</span></div>
+          <i class="node" style="background:var(--sev-${f.severity})"></i>
+          <button class="card" data-open="finding:${f.id}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${sevPill(f.severity)}<span class="mono" style="color:var(--gold);font-size:12px">${f.id}</span>${evids.map(id => `<span class="evchip" style="cursor:default">${esc(id)}</span>`).join("")}
+          <span class="hint">${plural(f.sources, "source")} · confidence ${esc(f.confidence)}${f.last !== f.first ? " · until " + esc(fmt(f.last).slice(11)) : ""}</span></div>
+          <div class="ttl">${esc(f.title)}</div><div class="evs">${evs.slice(0, 3).map(e => `<span><span class="mono">${esc(fmt(e.ts).slice(11))}</span> · ${esc(e.artifact)} · ${esc(e.action)} · ${esc(trunc(e.subject, 60))}</span>`).join("")}${evs.length > 3 ? `<span>… ${evs.length - 3} more event(s)</span>` : ""}</div></button></div>`;
+      }
+      out += `</div>`;
+    }
+    if (undated.length) out += `<h2>Not anchored in time (${undated.length})</h2><p class="lede">These findings rest on evidence or files rather than on timed events (for example hidden data inside a file). They still matter; they just have no place on the clock.</p>
+      <div class="attention" style="max-width:940px">${undated.sort((a, b) => SEVRANK[a.severity] - SEVRANK[b.severity]).map(f => `<button class="finding-row" data-open="finding:${f.id}"><span class="id">${f.id}</span>${sevPill(f.severity)}<span>${esc(f.title)}</span><span class="src">${plural(f.sources, "source")}</span></button>`).join("")}</div>`;
+    el.innerHTML = out;
+    el.querySelectorAll("[data-min]").forEach(c => c.onclick = () => { this.min = c.dataset.min; this.render(); });
+  },
+};
+
+/* ------------------------------------------------------------ evidence map */
+VIEWS.map = {
+  build() { this.render(); },
+  render() {
+    const el = $("#v-map");
+    const head = `<h1>Evidence map</h1><p class="lede">From each evidence item, through what was read from it (an artifact type or an analysis), to the findings it supports. Hover to trace a path; click any box for details.</p>`;
+    if (!D.evidence.length || !D.findings.length) { el.innerHTML = head + `<div class="empty"><strong>${D.evidence.length ? "No findings yet" : "No evidence yet"}</strong>The map needs evidence and findings. Add evidence, run an analysis, then rebuild with <code>mihx01 explore</code>.</div>`; return; }
+    const triples = new Set(); const add = (e, s, f) => triples.add(e + "\u0001" + s + "\u0001" + f);
+    const FAMILY = {auto: "auto examine", ioc: "indicator sweep", rule: "detection rule", windows: "Windows artifacts", disk: "disk analysis",
+      hashset: "hash set match", hidden: "hidden-data scan", usb: "USB history", yara: "YARA scan", logs: "log analysis", browser: "browser history",
+      memory: "memory analysis", live: "live response", analyst: "analyst", manual: "analyst"};
+    const family = f => { const k = String(f.origin || "analyst").split(":")[0]; return FAMILY[k] || k; };
+    for (const f of D.findings) {
+      let any = false;
+      for (const id of f.events) { const e = IDX.event.get(id); if (e && e.evidence && IDX.ev.has(e.evidence)) { add(e.evidence, e.artifact, f.id); any = true; } }
+      for (const l of f.links) if (l.kind === "evidence" && IDX.ev.has(l.ref)) { add(l.ref, family(f), f.id); any = true; }
+      if (!any) add("￿", family(f), f.id);
+    }
+    const T = [...triples].map(s => s.split("\u0001"));
+    const evs = [...new Set(T.map(t => t[0]))].sort(), srcs = [...new Set(T.map(t => t[1]))].sort((a, b) => a.localeCompare(b)),
+      fs = [...new Set(T.map(t => t[2]))].sort((a, b) => SEVRANK[IDX.f.get(a).severity] - SEVRANK[IDX.f.get(b).severity] || (a < b ? -1 : 1));
+    const RH = 34, Wc = [250, 200, 400], gapX = 110, X0 = [0, Wc[0] + gapX, Wc[0] + gapX + Wc[1] + gapX], top = 30;
+    const colH = n => n * RH; const Hs = Math.max(colH(evs.length), colH(srcs.length), colH(fs.length)) + top + 10;
+    const yOf = (list, i) => top + i * RH;
+    const pos = {}; evs.forEach((e, i) => pos["e:" + e] = yOf(evs, i)); srcs.forEach((s, i) => pos["s:" + s] = yOf(srcs, i)); fs.forEach((f, i) => pos["f:" + f] = yOf(fs, i));
+    const curve = (x1, y1, x2, y2) => `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`;
+    const es = new Set(), ss = new Set(); let paths = "";
+    for (const [e, s, f] of T) { const k1 = e + "\u0001" + s; if (!es.has(k1)) { es.add(k1); paths += `<path class="lnk" data-a="e:${esc(e)}" data-b="s:${esc(s)}" d="${curve(X0[0] + Wc[0], pos["e:" + e] + 13, X0[1], pos["s:" + s] + 13)}"/>`; }
+      const k2 = s + "\u0001" + f + "\u0001" + e; if (!ss.has(k2)) { ss.add(k2); paths += `<path class="lnk" data-a="s:${esc(s)}" data-b="f:${f}" data-e="e:${esc(e)}" d="${curve(X0[1] + Wc[1], pos["s:" + s] + 13, X0[2], pos["f:" + f] + 13)}"/>`; } }
+    const box = (key, x, w, y, title, sub, open, colour) => `<g class="box" data-k="${esc(key)}" ${open ? `data-open="${esc(open)}"` : ""} tabindex="0" role="button" aria-label="${esc(title)}">
+      <rect x="${x}" y="${y}" width="${w}" height="26" rx="6"/>${colour ? `<rect x="${x}" y="${y}" width="4" height="26" rx="2" style="fill:${colour};stroke:none"/>` : ""}
+      <text x="${x + 12}" y="${y + 17}">${esc(trunc(title, Math.floor((w - 28 - String(sub || "").length * 7) / 7.2)))}</text><title>${esc(title)}</title>${sub ? `<text class="sub" x="${x + w - 8}" y="${y + 17}" text-anchor="end">${esc(sub)}</text>` : ""}</g>`;
+    let boxes = `<text class="colh" x="${X0[0]}" y="14">Evidence (${evs.length})</text><text class="colh" x="${X0[1]}" y="14">Read as (${srcs.length})</text><text class="colh" x="${X0[2]}" y="14">Findings (${fs.length})</text>`;
+    evs.forEach(e => { const ev = IDX.ev.get(e); boxes += box("e:" + e, X0[0], Wc[0], pos["e:" + e], ev ? `${e}  ${ev.label}` : "not tied to one evidence item", ev ? ev.kind : "", ev ? "evidence:" + e : null, ev ? "var(--evid)" : "var(--faint)"); });
+    srcs.forEach(s => { const n = T.filter(t => t[1] === s).length; boxes += box("s:" + s, X0[1], Wc[1], pos["s:" + s], s, String(n), null, "var(--teal)"); });
+    fs.forEach(f => { const x = IDX.f.get(f); boxes += box("f:" + f, X0[2], Wc[2], pos["f:" + f], `${f}  ${x.title}`, x.severity, "finding:" + f, `var(--sev-${x.severity})`); });
+    const totalW = X0[2] + Wc[2] + 4;
+    el.innerHTML = head + `<div class="legend" style="margin-bottom:12px"><span><i class="dot" style="background:var(--evid)"></i>evidence</span><span><i class="dot" style="background:var(--teal)"></i>artifact type or analysis that read it</span><span><i class="dot" style="background:var(--sev-high)"></i>finding (colour = severity)</span></div>
+      <div style="overflow:auto"><svg id="map-svg" width="${totalW}" height="${Hs}" viewBox="0 0 ${totalW} ${Hs}" role="img" aria-label="Evidence to findings map">${paths}${boxes}</svg></div>`;
+    const svgEl = $("#map-svg");
+    const trace = key => { const linksOn = new Set(), on = new Set([key]);
+      const all = [...svgEl.querySelectorAll(".lnk")];
+      if (key.startsWith("e:")) { all.forEach(p => { if (p.dataset.a === key || p.dataset.e === key) { linksOn.add(p); on.add(p.dataset.a); on.add(p.dataset.b); } }); }
+      else if (key.startsWith("f:")) { const ev = new Set(); all.forEach(p => { if (p.dataset.b === key) { linksOn.add(p); on.add(p.dataset.a); ev.add(p.dataset.e); } });
+        all.forEach(p => { if (p.dataset.a.startsWith("e:") && ev.has(p.dataset.a) && on.has(p.dataset.b)) { linksOn.add(p); on.add(p.dataset.a); } }); }
+      else { all.forEach(p => { if (p.dataset.a === key || p.dataset.b === key) { linksOn.add(p); on.add(p.dataset.a); on.add(p.dataset.b); } }); }
+      all.forEach(p => { p.classList.toggle("hi", linksOn.has(p)); p.classList.toggle("lo", !linksOn.has(p)); });
+      svgEl.querySelectorAll(".box").forEach(b => { b.classList.toggle("hi", on.has(b.dataset.k)); b.classList.toggle("lo", !on.has(b.dataset.k)); }); };
+    const clear = () => svgEl.querySelectorAll(".lnk,.box").forEach(x => x.classList.remove("hi", "lo"));
+    svgEl.addEventListener("pointerover", e => { const b = e.target.closest(".box"); if (b) trace(b.dataset.k); });
+    svgEl.addEventListener("pointerleave", clear);
+    svgEl.addEventListener("focusin", e => { const b = e.target.closest(".box"); if (b) trace(b.dataset.k); });
+    svgEl.addEventListener("keydown", e => { if (e.key === "Enter") { const b = e.target.closest("[data-open]"); if (b) openItem(b.dataset.open); } });
+  },
+};
+
+/* ------------------------------------------------------------ custody */
+VIEWS.custody = {
+  f: {ev: "", act: "", q: ""},
+  build() { this.render(); },
+  cat(a) { return a.startsWith("evidence") || a.startsWith("acquire") ? "var(--evid)" : a.startsWith("finding") ? "var(--accent)" : a.startsWith("case") ? "var(--ok)" : a.includes("verify") ? "var(--ok)" : "var(--dim)"; },
+  render() {
+    const el = $("#v-custody"), C = D.custody, f = this.f;
+    const acts = [...new Set(C.entries.map(c => c.action))].sort();
+    const rows = C.entries.filter(c => (!f.ev || c.evidence_id === f.ev) && (!f.act || c.action === f.act) && (!f.q || JSON.stringify(c).toLowerCase().includes(f.q))).slice().reverse();
+    const bad = C.entries.filter(c => !(c.link_ok && c.content_ok && c.seq_ok));
+    const actors = [...new Set(C.entries.map(c => c.actor))];
+    const shown = rows.slice(0, 500);
+    el.innerHTML = `<h1>Chain of custody</h1><p class="lede">Every action on this case, in a hash chain: each entry's hash covers its content and the previous entry's hash. All ${C.entries.length} entries were re-verified when this page was built.</p>
+      <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));max-width:980px">
+        <div class="kpi" style="cursor:default"><span class="n" style="color:${C.intact ? "var(--ok)" : "var(--bad)"}">${C.intact ? "✔ Intact" : "✘ Broken"}</span><span class="l">${C.intact ? "every link checks out" : esc(C.problems.slice(0, 2).join("; "))}</span></div>
+        <div class="kpi" style="cursor:default"><span class="n">${C.entries.length}</span><span class="l">entries</span></div>
+        <div class="kpi" style="cursor:default"><span class="n" style="font-size:16px;padding:6px 0 4px">${esc(fmt(C.entries[0]?.ts_utc))}</span><span class="l">first entry (UTC)</span></div>
+        <div class="kpi" style="cursor:default"><span class="n" style="font-size:16px;padding:6px 0 4px">${esc(actors.join(", ") || "—")}</span><span class="l">actor${actors.length === 1 ? "" : "s"}</span></div></div>
+      ${bad.length ? `<div class="empty" style="border-color:var(--bad);color:var(--bad);margin-top:14px"><strong style="color:var(--bad)">${bad.length} entr${bad.length === 1 ? "y does" : "ies do"} not verify</strong>From the first broken entry onward the record cannot be trusted. Click a red entry to see what failed.</div>` : ""}
+      <h2>Each evidence item's custody, in order</h2>
+      <div class="lifecycle">${D.evidence.length ? D.evidence.map(e => { const cs = IDX.custodyByEv.get(e.id) || [];
+        return `<div class="life"><div><button class="evchip" data-open="evidence:${e.id}">${e.id}</button> ${esc(trunc(e.label, 22))}</div><div class="steps">${cs.slice(0, 24).map((c, i) =>
+          `${i ? "<em>›</em>" : ""}<button data-open="custody:${c.seq}" title="#${c.seq} ${esc(fmt(c.ts_utc))}" style="border-left:3px solid ${this.cat(c.action)}">${esc(c.action.replace("evidence.", "").replace("_", " "))}</button>`).join("")}${cs.length > 24 ? `<em>… ${cs.length - 24} more</em>` : ""}</div></div>`; }).join("") : `<div class="hint">No evidence registered.</div>`}</div>
+      <h2>The chain, newest first</h2>
+      <div class="toolbar" style="border:1px solid var(--line);border-radius:10px;max-width:980px;margin-bottom:12px">
+        <div class="search">${svg("search")}<input id="c-q" placeholder="Search entries…" value="${esc(f.q)}" aria-label="Search custody entries"></div>
+        <select class="btn" id="c-ev" aria-label="Filter by evidence"><option value="">all evidence</option>${D.evidence.map(e => `<option value="${e.id}" ${f.ev === e.id ? "selected" : ""}>${e.id}</option>`).join("")}</select>
+        <select class="btn" id="c-act" aria-label="Filter by action"><option value="">all actions</option>${acts.map(a => `<option ${f.act === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+        <span class="hint">${rows.length} shown</span></div>
+      <div class="chain">${shown.map((c, i) => { const ok = c.link_ok && c.content_ok && c.seq_ok;
+        return `${i ? `<div class="clink ${shown[i - 1].link_ok ? "" : "bad"}"><span>${shown[i - 1].link_ok ? "↑ prev hash " + c.hash.slice(0, 10) + "… matches" : "✘ link broken"}</span></div>` : ""}
+        <button class="centry ${ok ? "" : "bad"}" data-open="custody:${c.seq}"><span class="seq">#${c.seq}</span><span class="mono hide-s" style="color:var(--dim)">${esc(fmt(c.ts_utc))}</span>
+        <span><span class="act" style="border-left:3px solid ${this.cat(c.action)}">${esc(c.action)}</span> ${c.evidence_id ? `<span class="evchip" style="cursor:inherit">${esc(c.evidence_id)}</span>` : ""}</span>
+        <span style="color:${ok ? "var(--ok)" : "var(--bad)"};font-size:12.5px">${ok ? "✔ verified" : "✘ fails"}</span><span class="mono hide-s" style="color:var(--faint)">${c.hash.slice(0, 16)}…</span></button>`; }).join("") || `<div class="hint">No entries match.</div>`}
+      ${rows.length > 500 ? `<div class="hint" style="margin-top:8px">… ${rows.length - 500} older entries: narrow with the filters.</div>` : ""}</div>`;
+    let qt; $("#c-q").oninput = e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim().toLowerCase(); this.render(); $("#c-q").focus(); const v = $("#c-q"); v.setSelectionRange(v.value.length, v.value.length); }, 200); };
+    $("#c-ev").onchange = e => { f.ev = e.target.value; this.render(); };
+    $("#c-act").onchange = e => { f.act = e.target.value; this.render(); };
+  },
+};
+
+/* ============================================================ help, keys, boot */
+$("#helpbody").innerHTML = `<p>The Explorer is a read-only picture of the case, built from <code class="mono">case.db</code> at ${esc(fmt(D.case.generated))} UTC. Nothing here changes the case; run <code>mihx01 explore</code> again after new analysis.</p>
+  <table><tr><td><b>Overview</b></td><td>Counts, severity, when things happened, integrity of each evidence item.</td></tr>
+  <tr><td><b>Findings graph</b></td><td>Findings (circles, coloured by severity) and what supports them: evidence (gold squares), timeline events, indicators (diamonds), files. Click a node or a line.</td></tr>
+  <tr><td><b>Timeline</b></td><td>Every event on one UTC clock, one lane per artifact. Rings mark events a finding cites.</td></tr>
+  <tr><td><b>Investigation path</b></td><td>Findings in the order the events behind them happened.</td></tr>
+  <tr><td><b>Evidence map</b></td><td>Evidence → what was read from it → findings.</td></tr>
+  <tr><td><b>Chain of custody</b></td><td>Every action, hash-linked and re-verified.</td></tr></table>
+  <h4 style="margin:18px 0 8px">Keyboard</h4><table>
+  <tr><td><kbd>1</kbd>–<kbd>6</kbd></td><td>switch view</td></tr><tr><td><kbd>/</kbd></td><td>search (graph, timeline)</td></tr>
+  <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>zoom in / out</td></tr><tr><td>arrow keys</td><td>pan (click the canvas first)</td></tr>
+  <tr><td><kbd>F</kbd></td><td>fit everything on screen</td></tr><tr><td><kbd>Shift</kbd>+<kbd>F</kbd></td><td>full screen</td></tr>
+  <tr><td><kbd>A</kbd></td><td>timeline: show all time, including far-off events</td></tr>
+  <tr><td><kbd>0</kbd></td><td>reset view and filters</td></tr><tr><td><kbd>L</kbd></td><td>graph labels</td></tr>
+  <tr><td><kbd>T</kbd></td><td>dark / light theme</td></tr><tr><td><kbd>Esc</kbd></td><td>close details</td></tr></table>`;
+$("#help").onclick = () => $("#helpdlg").showModal();
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("#seal").onclick = () => go("custody");
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target.tagName || "").toLowerCase(); const typing = tag === "input" || tag === "select" || tag === "textarea";
+  if (e.key === "Escape") { if ($("#helpdlg").open) return; if (typing) { e.target.blur(); return; } closeDetails(); return; }
+  if (typing) return;
+  if (VIEWS[current] && VIEWS[current].keys && VIEWS[current].keys(e)) { e.preventDefault(); return; }
+  const n = "123456".indexOf(e.key); if (n >= 0) { go(["overview", "graph", "timeline", "path", "map", "custody"][n]); return; }
+  if (e.key === "t" || e.key === "T") $("#theme").click(); else if (e.key === "?") $("#help").click();
+});
+(function boot() {
+  $("#h-name").textContent = D.case.name;
+  $("#h-sub").textContent = `${D.case.investigator} · opened ${fmt(D.case.created).slice(0, 10)} · ${D.evidence.length} evidence · ${D.findings.length} findings · all times UTC`;
+  const s = $("#seal"); s.classList.toggle("broken", !D.custody.intact); $("#seal-t").textContent = D.custody.intact ? `Custody intact · ${D.custody.entries.length}` : "Custody broken";
+  setTheme(initialTheme(), false); buildRail();
+  const h = location.hash.slice(1); go(VIEWS[h] ? h : START_VIEW);
+})();
+</script>
+</body>
+</html>
