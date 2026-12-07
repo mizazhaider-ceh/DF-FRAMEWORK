@@ -14,18 +14,17 @@ It finds hidden data, analyses disks, memory, logs and USB history, builds one t
 ![DFIR](https://img.shields.io/badge/DFIR-forensics-B18CFF?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/works-offline-38C3FF?style=for-the-badge)
 
-**[Try it](#try-it-in-two-minutes)** &nbsp;•&nbsp; **[Why I built it](#why-i-built-it)** &nbsp;•&nbsp; **[How to use it](#how-to-use-it)** &nbsp;•&nbsp; **[Where to use it](#where-you-can-use-it)** &nbsp;•&nbsp; **[What it finds](#what-it-finds)** &nbsp;•&nbsp; **[FAQ](#questions)**
+**[Try it](#try-it-in-two-minutes)** &nbsp;•&nbsp; **[How to use it](#how-to-use-it)** &nbsp;•&nbsp; **[Why I built it](#why-i-built-it)** &nbsp;•&nbsp; **[What it finds](#what-it-finds)** &nbsp;•&nbsp; **[Screens](#the-workbench)** &nbsp;•&nbsp; **[Report](#a-report-anyone-can-read)** &nbsp;•&nbsp; **[FAQ](#questions)**
 
 <img src="docs/assets/demo.gif" alt="DF-Framework digital forensics workbench: overview, auto-analysis, findings, graph, timeline and report" width="900">
 
 </div>
 
-| See everything in pictures | |
-|---|---|
-| 🖥️ **[The workbench](docs/WORKBENCH.md)** | All 37 pages: when to use each one, what to do, and an example |
-| 🕸️ **[The Case Explorer](docs/CASE-EXPLORER.md)** | All six interactive views of a case |
-| 📄 **[The HTML report](docs/HTML-REPORT.md)** | Every section explained |
-| 📘 **[The complete guide](docs/GUIDE.md)** | Every command, and a full walkthrough |
+## What it does
+
+Give it evidence from a computer, and it works out what happened and shows you the proof.
+
+<p align="center"><img src="docs/diagrams/how-it-works.svg" alt="How DF-Framework works: evidence goes in, gets protected, read, connected and proven, and findings, a timeline, the Case Explorer and a report come out" width="100%"></p>
 
 ## Try it in two minutes
 

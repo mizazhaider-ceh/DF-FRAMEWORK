@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Three independent sources, a USB image, a driver log and a Security log, all support one finding with high confidence">
+  <style>.t{font-size:17px;font-weight:600;fill:#F5F6F8}.s{font-size:15px;fill:#A9AEBA}.m{font-family:Consolas,Menlo,monospace;font-size:14px;fill:#FFC233}.flow{fill:none;stroke:#3EE88A;stroke-width:2.5;stroke-dasharray:7 7;animation:f 1.4s linear infinite}@keyframes f{to{stroke-dashoffset:-28}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}</style>
+  <rect x="1" y="1" width="1198" height="328" rx="16" fill="#0E0F12" stroke="#343842" stroke-width="2"/>
+  <path class="flow" d="M420 74C520 74 540 165 640 165"/><path class="flow" d="M420 165H640"/><path class="flow" d="M420 256C520 256 540 165 640 165"/>
+  <g fill="#1F2229" stroke="#4A4F5A"><rect x="40" y="36" width="380" height="76" rx="10"/><rect x="40" y="127" width="380" height="76" rx="10"/><rect x="40" y="218" width="380" height="76" rx="10"/></g>
+  <text class="t" x="60" y="68">The stick has a hidden volume</text><text class="m" x="60" y="94">usb-stick.dd</text>
+  <text class="t" x="60" y="159">Its serial number is on the PC</text><text class="m" x="60" y="185">setupapi.dev.log</text>
+  <text class="t" x="60" y="250">The PC's log was wiped afterwards</text><text class="m" x="60" y="276">Security.evtx</text>
+  <rect x="640" y="62" width="520" height="206" rx="14" fill="#16181D" stroke="#FF3358" stroke-width="2.5"/>
+  <rect x="664" y="86" width="86" height="28" rx="14" fill="#FF3358"/><text x="707" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">critical</text>
+  <rect x="760" y="86" width="146" height="28" rx="14" fill="none" stroke="#3EE88A" stroke-width="1.5"/><text x="833" y="105" text-anchor="middle" font-size="14" font-weight="600" fill="#3EE88A">confidence high</text>
+  <text x="664" y="150" font-size="21" font-weight="700" fill="#F5F6F8">The employee took ship designs</text><text x="664" y="178" font-size="21" font-weight="700" fill="#F5F6F8">out on a USB stick</text>
+  <g fill="#3EE88A"><circle cx="673" cy="222" r="9"/><circle cx="701" cy="222" r="9"/><circle cx="729" cy="222" r="9"/></g><text class="s" x="752" y="227">3 independent sources agree</text>
+</svg>

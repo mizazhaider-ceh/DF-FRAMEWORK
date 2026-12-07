@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="The practice case: a break-in on the file server at 02:10, then an insider theft on a PC from 09:15 to 10:25">
+  <style>.tm{font-size:20px;font-weight:700}.t{font-size:15px;font-weight:600;fill:#F5F6F8}.s{font-size:13px;fill:#A9AEBA;font-family:Consolas,Menlo,monospace}.h{font-size:18px;font-weight:700}</style>
+  <rect x="1" y="1" width="1198" height="428" rx="16" fill="#0E0F12" stroke="#343842" stroke-width="2"/>
+  <text class="h" x="40" y="46" fill="#38C3FF">The file server: a break-in</text>
+  <path d="M40 78H594" stroke="#38C3FF" stroke-width="3"/>
+  <g fill="#38C3FF"><circle cx="54" cy="78" r="7"/><circle cx="242" cy="78" r="7"/><circle cx="430" cy="78" r="7"/></g>
+  <g fill="#16181D" stroke="#2C5A73"><rect x="40" y="96" width="180" height="108" rx="10"/><rect x="228" y="96" width="180" height="108" rx="10"/><rect x="416" y="96" width="180" height="108" rx="10"/></g>
+  <g class="tm" fill="#38C3FF"><text x="54" y="124">02:10</text><text x="242" y="124">02:16</text><text x="430" y="124">02:18</text></g>
+  <g class="t"><text class="t" x="54" y="149">Six failed logins</text><text class="t" x="54" y="168">as root</text><text class="t" x="242" y="149">The seventh</text><text class="t" x="242" y="168">one works</text><text class="t" x="430" y="149">A new user gets</text><text class="t" x="430" y="168">admin rights</text></g>
+  <g><text class="s" x="54" y="192">auth.log</text><text class="s" x="242" y="192">auth.log</text><text class="s" x="430" y="192">auth.log</text></g>
+  <text x="640" y="132" font-size="18" font-weight="600" fill="#F5F6F8">Kestrel Marine, 14 March 2026</text>
+  <text x="640" y="160" font-size="15" fill="#A9AEBA">A made-up crime you can solve. All times are UTC.</text>
+  <text x="640" y="182" font-size="15" fill="#A9AEBA">Each box names the evidence that gave it away.</text>
+  <text class="h" x="40" y="252" fill="#FF3358">The employee's PC: an inside job</text>
+  <path d="M40 284H1160" stroke="#FF3358" stroke-width="3"/>
+  <g fill="#FF3358"><circle cx="54" cy="284" r="7"/><circle cx="242" cy="284" r="7"/><circle cx="430" cy="284" r="7"/><circle cx="618" cy="284" r="7"/><circle cx="806" cy="284" r="7"/><circle cx="994" cy="284" r="7"/></g>
+  <g fill="#16181D" stroke="#7A2436"><rect x="40" y="302" width="180" height="108" rx="10"/><rect x="228" y="302" width="180" height="108" rx="10"/><rect x="416" y="302" width="180" height="108" rx="10"/><rect x="604" y="302" width="180" height="108" rx="10"/><rect x="792" y="302" width="180" height="108" rx="10"/><rect x="980" y="302" width="180" height="108" rx="10"/></g>
+  <g class="tm" fill="#FF3358"><text x="54" y="330">09:15</text><text x="242" y="330">09:28</text><text x="430" y="330">09:35</text><text x="618" y="330">10:05</text><text x="806" y="330">10:08</text><text x="994" y="330">10:25</text></g>
+  <g><text class="t" x="54" y="355">A secret admin</text><text class="t" x="54" y="374">account is made</text><text class="t" x="242" y="355">Malware is</text><text class="t" x="242" y="374">downloaded</text><text class="t" x="430" y="355">A password</text><text class="t" x="430" y="374">stealer runs</text><text class="t" x="618" y="355">A file-copying</text><text class="t" x="618" y="374">tool runs</text><text class="t" x="806" y="355">A USB stick is</text><text class="t" x="806" y="374">plugged in</text><text class="t" x="994" y="355">The Security log</text><text class="t" x="994" y="374">is wiped</text></g>
+  <g><text class="s" x="54" y="398">Security.evtx</text><text class="s" x="242" y="398">Chrome history</text><text class="s" x="430" y="398">Prefetch</text><text class="s" x="618" y="398">Prefetch</text><text class="s" x="806" y="398">setupapi.dev.log</text><text class="s" x="994" y="398">Security.evtx</text></g>
+</svg>
