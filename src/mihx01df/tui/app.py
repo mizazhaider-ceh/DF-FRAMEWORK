@@ -312,15 +312,14 @@ class ActionPage(Page):
 
 START_STEPS = [("evidence", "1  Add evidence", "hash, copy, verify"),
                ("auto", "2  Auto-analyse", "finds what is hidden"),
-               ("graph", "3  Findings graph", "how it all connects"),
+               ("graph", "3  Open graph", "see what connects"),
                ("report", "4  Report", "write it up")]
 
 
 class OverviewPage(Page):
     def compose(self) -> ComposeResult:
         yield Static(id="ov-head")
-        yield Static(Text.assemble(("Start here", f"bold {B.INK}"),
-                                   ("   new to this? follow the steps left to right", B.DIM)), classes="section-title")
+        yield Static(id="ov-start-title", classes="section-title")
         with Horizontal(id="ov-start"):
             for key, label, sub in START_STEPS:
                 yield Button(f"{label}\n{sub}", id=f"start-{key.replace(' ', '-')}", classes="start-step", name=key)
@@ -342,6 +341,8 @@ class OverviewPage(Page):
         self.reload()
 
     def reload(self) -> None:
+        self.query_one("#ov-start-title", Static).update(Text.assemble(
+            ("Start here", f"bold {B.INK}"), ("   new to this? follow the steps left to right", B.DIM)))
         with Case(self.root) as c:
             m = c.meta
             n = {t: c.db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]

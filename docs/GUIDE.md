@@ -95,7 +95,7 @@ my-case/
 ├── case.db          SQLite: evidence, hashes, events, findings, custody, commands
 ├── custody.jsonl    second copy of the custody chain (append-only)
 ├── exports/         JSON details of each analysis, timeline exports
-├── reports/         report.md and report.html
+├── reports/         report-<date>.md and report-<date>.html
 ├── evidence/        verified working copies (EV-0001/…), images, acquired folders, live collections
 ```
 
@@ -203,6 +203,8 @@ mihx01 report
 ---
 
 ## 6. The workbench (`mihx01 ui`)
+
+Every page with pictures and examples: [WORKBENCH.md](WORKBENCH.md).
 
 ```bash
 mihx01 ui                     # pick a recent case, open one, or create one
@@ -678,8 +680,8 @@ mihx01 report
 ```
 
 Expected: about 28 findings, `custody chain intact`, every evidence item verified, and
-`reports/report.html` with the crest, the findings with their sources, the timeline
-summary, limitations and the full custody appendix.
+`reports/report-<date>.html` with the crest, the findings with their sources, the timeline
+summary, limitations and the full chain of custody.
 
 ---
 
@@ -735,7 +737,7 @@ finding, and every match links to the events behind it.
 | `timesketch` | `exports/timeline-timesketch.csv` | Timesketch (`message`, `datetime`, `timestamp_desc`) |
 | `l2t` | `exports/timeline-l2t.csv` | Plaso l2tcsv tools |
 
-`mihx01 report` writes `reports/report.md` and a self-contained `reports/report.html` (no
+`mihx01 report` writes `reports/report-<date>.md` and a self-contained `reports/report-<date>.html` (no
 external files, so it can be archived or emailed). It contains the case details, the
 evidence with intake and latest verification hashes, findings by severity with their
 sources and confidence, limitations, a timeline summary, the commands that were run, and

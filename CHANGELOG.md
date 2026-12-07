@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Illustrated guides to every workbench page, Case Explorer view and report section.
+- The HTML report has section links, a severity bar and the full chain of custody.
+- Fixed: squeezed and cut-off timeline columns in the HTML report.
+- Fixed: unreadable command output and a missing heading in the light theme.
+- Fixed: a stray scrollbar on the full-screen output panel, and boxes instead of icons in the file picker.
+
 ## 0.1.0
 
 First release.

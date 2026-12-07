@@ -35,7 +35,7 @@ def run_cli(argv: list[str], emit: Callable[[str], None],
     """Run `mihx01 <argv>` in-process. `emit` receives ANSI-styled lines. Returns the exit code."""
     from .. import cli
     sink = _LineSink(emit)
-    con = Console(file=sink, theme=ui.THEME, color_system="truecolor", force_terminal=False,
+    con = Console(file=sink, theme=ui.theme(), color_system="truecolor", force_terminal=False,
                   force_interactive=False, width=max(60, width), highlight=False, soft_wrap=False)
     code = 0
     with ui.redirect(con, on_progress):

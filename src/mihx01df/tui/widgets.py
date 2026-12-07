@@ -243,6 +243,11 @@ class ConfirmScreen(ModalScreen[bool]):
 
 
 # ------------------------------------------------------------------ file picker
+class PickerTree(DirectoryTree):
+    """Plain arrows instead of emoji, which many terminals draw as empty boxes."""
+    ICON_NODE, ICON_NODE_EXPANDED, ICON_FILE = "▸ ", "▾ ", "  "
+
+
 class FilePicker(ModalScreen[str | None]):
     """Browse the file system; returns the chosen path (file or folder) or None."""
 
@@ -263,7 +268,7 @@ class FilePicker(ModalScreen[str | None]):
                                  ("/tmp", Path("/tmp")), ("/", Path("/"))):
                     if p.exists():
                         yield Button(label, classes="place", name=str(p))
-            yield DirectoryTree(str(self.start if self.start.is_dir() else self.start.parent), id="picker-tree")
+            yield PickerTree(str(self.start if self.start.is_dir() else self.start.parent), id="picker-tree")
             with Horizontal(classes="buttons"):
                 yield Button("Choose", variant="primary", id="picker-ok")
                 yield Button("Cancel", id="picker-cancel")
@@ -421,7 +426,7 @@ class ActionForm(VerticalScroll):
                 yield w
                 hint = _ui_help(f.help)
                 if f.multiple and f.kind != "evidence":
-                    hint = (hint + " One per line, or use Browse.").strip()
+                    hint = (hint + (" One per line, or use Browse." if f.kind == "path" else " One per line.")).strip()
                 if hint:
                     yield Static(hint, classes="hint")
 

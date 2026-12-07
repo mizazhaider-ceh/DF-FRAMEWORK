@@ -5,12 +5,22 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mihx01df"
 version = "0.1.0"
-description = "MIHx01 DF: evidence-to-report digital forensics case engine"
+description = "DF-Framework by MIHx01: digital forensics and incident response (DFIR) framework, from evidence to report"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Muhammad Izaz Haider (MIHx01)" }]
+keywords = ["digital-forensics", "dfir", "incident-response", "forensics", "cybersecurity", "kali-linux", "disk-forensics",
+            "memory-forensics", "windows-forensics", "steganography", "timeline", "chain-of-custody", "yara", "ctf"]
+classifiers = ["Development Status :: 4 - Beta", "Environment :: Console", "Intended Audience :: Information Technology",
+               "Operating System :: POSIX :: Linux", "Operating System :: Microsoft :: Windows",
+               "Programming Language :: Python :: 3", "Topic :: Security"]
 dependencies = ["typer>=0.12", "rich>=13.8", "textual>=1.0", "pillow>=10", "textual-image>=0.8",
                 "tzdata; sys_platform == 'win32'"]  # Windows has no IANA time-zone database
+
+[project.urls]
+Homepage = "https://github.com/mizazhaider-ceh/DF-FRAMEWORK"
+Documentation = "https://github.com/mizazhaider-ceh/DF-FRAMEWORK/blob/main/docs/GUIDE.md"
+Issues = "https://github.com/mizazhaider-ceh/DF-FRAMEWORK/issues"
 
 [project.optional-dependencies]
 registry = ["regipy>=4.0"]

@@ -2,27 +2,34 @@
 
 <img src="docs/assets/logo.png" alt="MIHx01 crest" width="420">
 
-# MIHx01 DF
+# DF-Framework by MIHx01
 
 ### Turn raw evidence into findings you can prove.
 
-A digital forensics case engine for Linux, Kali and Windows.<br>
-It hashes your evidence, reads it, builds one timeline, flags what matters and writes the report.
+A **digital forensics and incident response (DFIR) framework** for Kali Linux, Linux and Windows.<br>
+It finds hidden data, analyses disks, memory, logs and USB history, builds one timeline, and writes the report.
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-FF3358?style=for-the-badge&logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/Linux%20%7C%20Kali%20%7C%20Windows-FF7A1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-104-3EE88A?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Kali%20%7C%20Linux%20%7C%20Windows-FF7A1F?style=for-the-badge)
+![DFIR](https://img.shields.io/badge/DFIR-forensics-B18CFF?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/works-offline-38C3FF?style=for-the-badge)
 
-**[Try it](#try-it-in-two-minutes)** &nbsp;•&nbsp; **[See it](#see-the-whole-case)** &nbsp;•&nbsp; **[What it finds](#what-it-finds)** &nbsp;•&nbsp; **[Commands](#everyday-commands)** &nbsp;•&nbsp; **[Full guide](docs/GUIDE.md)**
+**[Try it](#try-it-in-two-minutes)** &nbsp;•&nbsp; **[Why I built it](#why-i-built-it)** &nbsp;•&nbsp; **[How to use it](#how-to-use-it)** &nbsp;•&nbsp; **[Where to use it](#where-you-can-use-it)** &nbsp;•&nbsp; **[What it finds](#what-it-finds)** &nbsp;•&nbsp; **[FAQ](#questions)**
 
-<img src="docs/assets/demo.gif" alt="The MIHx01 DF workbench: overview, findings, timeline, disk analysis and the light theme" width="900">
+<img src="docs/assets/demo.gif" alt="DF-Framework digital forensics workbench: overview, auto-analysis, findings, graph, timeline and report" width="900">
 
 </div>
 
+| See everything in pictures | |
+|---|---|
+| 🖥️ **[The workbench](docs/WORKBENCH.md)** | All 37 pages: when to use each one, what to do, and an example |
+| 🕸️ **[The Case Explorer](docs/CASE-EXPLORER.md)** | All six interactive views of a case |
+| 📄 **[The HTML report](docs/HTML-REPORT.md)** | Every section explained |
+| 📘 **[The complete guide](docs/GUIDE.md)** | Every command, and a full walkthrough |
+
 ## Try it in two minutes
 
-You don't need any evidence. MIHx01 DF comes with a made-up crime to solve.
+You don't need any evidence. DF-Framework comes with a made-up crime to solve.
 
 ```bash
 git clone https://github.com/mizazhaider-ceh/DF-FRAMEWORK.git
@@ -62,9 +69,11 @@ Run the terminal as Administrator for disk imaging and full live collection.
 
 </details>
 
-## Why MIHx01 DF
+## Why I built it
 
 Forensic tools are good at finding things. The hard part is proving it: which copy you examined, whether it changed, whose clock the time came from, and what else backs it up.
+
+An investigation usually means a dozen separate tools, each with its own output, and a report pieced together by hand. I wanted one place that keeps the evidence safe, connects the clues and shows the proof, and that a beginner can use too.
 
 | | |
 |---|---|
@@ -91,26 +100,59 @@ flowchart LR
     style F fill:#16181D,stroke:#38C3FF,color:#fff
 ```
 
+## How to use it
+
+Every investigation follows the same four steps. You can do them all in the workbench, without typing commands.
+
+| Step | In the workbench | In a terminal |
+|---|---|---|
+| **1. Add evidence** | [Add evidence](docs/WORKBENCH.md#add-evidence) | `mihx01 evidence add usb.dd --kind disk` |
+| **2. Analyse it** | [Auto-analyse](docs/WORKBENCH.md#auto-analyse) | `mihx01 auto suspicious-file.png` |
+| **3. See what connects** | [Findings graph](docs/WORKBENCH.md#findings-graph) | `mihx01 explore --open` |
+| **4. Write it up** | [Report](docs/WORKBENCH.md#report) | `mihx01 report` |
+
+**For example,** analysing the practice USB stick reveals a hidden volume, a deleted file and leftover text:
+
+<p align="center"><img src="docs/screens/workbench/disk-analyze-result.png" alt="Disk forensics result: hidden volume, deleted file and slack space text found on a USB image" width="820"></p>
+
+## Where you can use it
+
+| You are… | Use it to… |
+|---|---|
+| 🎓 **Learning forensics** | Practise on the built-in case and see why each clue matters |
+| 🚩 **Playing CTFs** | Carve files, peel encodings, find steganography and hidden data |
+| 🛡️ **Responding to an incident** | Collect from a live machine, build a timeline and trace the attacker |
+| 🔎 **Investigating misuse** | Prove which USB stick was used, what was copied and what was deleted |
+| 🧑‍🏫 **Teaching** | Give students a safe case with known answers |
+
+It runs on Kali, other Linux systems, WSL and Windows, works over SSH, and never needs the internet once installed.
+
 ## See the whole case
 
-`mihx01 explore --open` turns a case into one interactive page. It works offline, and everything on it comes from your case data.
+`mihx01 explore --open` turns a case into one interactive page. **[See every view](docs/CASE-EXPLORER.md)**
+
+<p align="center"><img src="docs/assets/explorer.gif" alt="Case Explorer: findings graph, forensic timeline, investigation path, evidence map and chain of custody" width="900"></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/explorer-graph.png" alt="Findings graph"><br><b>Findings graph</b><br>How findings, evidence and indicators connect.</td>
-<td width="50%"><img src="docs/assets/explorer-timeline.png" alt="Timeline"><br><b>Timeline</b><br>Every event in order. Rings mark the ones behind a finding.</td>
+<td width="50%"><a href="docs/CASE-EXPLORER.md#findings-graph"><img src="docs/screens/explorer/graph.png" alt="Findings graph"></a><br><b>Findings graph</b><br>How findings, evidence and indicators connect.</td>
+<td width="50%"><a href="docs/CASE-EXPLORER.md#evidence-map"><img src="docs/screens/explorer/map-trace.png" alt="Evidence map"></a><br><b>Evidence map</b><br>Where each finding came from.</td>
 </tr>
 <tr>
-<td><img src="docs/assets/explorer-path.png" alt="Investigation path"><br><b>Investigation path</b><br>What happened, step by step.</td>
-<td><img src="docs/assets/explorer-overview.png" alt="Overview"><br><b>Overview</b><br>What needs attention, and whether the evidence still matches.</td>
+<td><a href="docs/CASE-EXPLORER.md#timeline"><img src="docs/screens/explorer/timeline.png" alt="Forensic timeline"></a><br><b>Timeline</b><br>Every event in order. Rings mark the ones behind a finding.</td>
+<td><a href="docs/CASE-EXPLORER.md#investigation-path"><img src="docs/screens/explorer/path.png" alt="Investigation path"></a><br><b>Investigation path</b><br>What happened, step by step.</td>
 </tr>
 </table>
 
-There is also an **evidence map** and a **chain of custody** view.
+## A report anyone can read
+
+`mihx01 report` writes one file that opens in any browser. **[See every section](docs/HTML-REPORT.md)**
+
+<p align="center"><img src="docs/assets/report.gif" alt="Digital forensics HTML report: evidence hashes, findings, timeline, limitations and chain of custody" width="900"></p>
 
 ## The workbench
 
-`mihx01 ui` runs the whole investigation without typing commands. Every command is a form that says what it does, what it needs and what you get, and shows the exact command before it runs.
+`mihx01 ui` runs the whole investigation without typing commands. Every command is a form that says what it does, what it needs and what you get, and shows the exact command before it runs. **[See all 37 pages](docs/WORKBENCH.md)**
 
 | Key | Does | Key | Does |
 |---|---|---|---|
@@ -253,6 +295,20 @@ Run it with `mihx01 rules run my-rules.json`. Every match becomes a finding link
 
 **Only examine systems and data you own or have permission to investigate.**
 
+## Questions
+
+**How do I find hidden files in a disk image?** Add the image, then run `mihx01 disk analyze EV-0001`. It looks for hidden volumes, deleted files and slack space.
+
+**How do I check a picture for hidden data?** Run `mihx01 auto picture.png`. It checks for appended files and common steganography.
+
+**How do I prove a USB stick was used on a PC?** Run `mihx01 usb link` with the PC's `setupapi.dev.log` and, if you have them, its registry hives.
+
+**Does it replace Autopsy or Volatility?** No. It works alongside the Sleuth Kit, Volatility 3 and Eric Zimmerman's tools, and brings the results into one case.
+
+**Can it damage my evidence?** Evidence is only ever read, and by default analysis works on a verified copy. For a real disk, use a write blocker as well.
+
+**I get an error after typing `mihx`.** The command is `mihx01`. Close any old window and run `mihx01 ui`.
+
 ## Under the hood
 
 <details>
@@ -311,7 +367,7 @@ Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in the [chang
 
 <div align="center">
 
-**Built by MIHx01 (Muhammad Izaz Haider)**
+**DF-Framework, built by MIHx01**
 
 *Investigate. Correlate. Prove.*
 

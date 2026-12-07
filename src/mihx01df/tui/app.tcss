@@ -11,6 +11,11 @@ Screen {
     color: $ink;
 }
 
+/* the panes scroll, never the whole screen */
+Workbench {
+    overflow: hidden hidden;
+}
+
 /* ---------------------------------------------------------------- header bar */
 #seal {
     dock: top;

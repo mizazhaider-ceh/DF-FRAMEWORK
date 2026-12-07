@@ -22,16 +22,23 @@ from rich.theme import Theme
 from . import AUTHOR, __version__
 from . import brand as B
 
-THEME = Theme({
-    "brand": f"bold {B.CRIMSON}", "steel": f"bold {B.INK}", "accent": f"bold {B.GOLD}", "gold": f"bold {B.AMBER}",
-    "violet": f"bold {B.SILVER}", "muted": B.DIM, "ok": f"bold {B.GREEN}", "bad": f"bold {B.CRIMSON}",
-    "warn": f"bold {B.AMBER}", "id": f"bold {B.GOLD}", "tag": B.SILVER, "path": "#E6E8EE", "hash": "#B8BDC9",
-    "sev.critical": f"bold #FFFFFF on {B.CRIMSON}", "sev.high": f"bold #1A0E05 on {B.ORANGE}",
-    "sev.medium": f"bold #1A1405 on {B.AMBER}", "sev.low": f"bold #1A1A1A on {B.GOLD}",
-    "sev.info": f"bold {B.INK} on {B.EDGE}",
-    "conf.high": f"bold {B.GREEN}", "conf.medium": f"bold {B.AMBER}", "conf.low": B.DIM,
-    "repr.number": f"bold {B.GOLD}",
-})
+def theme() -> Theme:
+    """The styles commands print with, in the palette now in use (the workbench can be light or dark)."""
+    on = "#FFFFFF" if B.MODE == "light" else "#1A1208"  # text on a coloured badge
+    return Theme({
+        "brand": f"bold {B.CRIMSON}", "steel": f"bold {B.INK}", "accent": f"bold {B.GOLD}", "gold": f"bold {B.AMBER}",
+        "violet": f"bold {B.SILVER}", "muted": B.DIM, "ok": f"bold {B.GREEN}", "bad": f"bold {B.CRIMSON}",
+        "warn": f"bold {B.AMBER}", "id": f"bold {B.GOLD}", "tag": B.SILVER, "path": B.INK2, "hash": B.DIM2,
+        "sev.critical": f"bold #FFFFFF on {B.CRIMSON}", "sev.high": f"bold {on} on {B.ORANGE}",
+        "sev.medium": f"bold {on} on {B.AMBER}", "sev.low": f"bold {on} on {B.GOLD}",
+        "sev.info": f"bold {B.INK} on {B.EDGE}",
+        "conf.high": f"bold {B.GREEN}", "conf.medium": f"bold {B.AMBER}", "conf.low": B.DIM,
+        "repr.number": f"bold {B.GOLD}",
+    })
+
+
+THEME = theme()
+
 
 class _Redirectable:
     """A Console stand-in whose target can be swapped (the workbench captures command output this way)."""

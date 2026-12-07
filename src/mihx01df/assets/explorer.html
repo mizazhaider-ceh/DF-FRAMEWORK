@@ -991,7 +991,7 @@ VIEWS.map = {
     const box = (key, x, w, y, title, sub, open, colour) => `<g class="box" data-k="${esc(key)}" ${open ? `data-open="${esc(open)}"` : ""} tabindex="0" role="button" aria-label="${esc(title)}">
       <rect x="${x}" y="${y}" width="${w}" height="26" rx="6"/>${colour ? `<rect x="${x}" y="${y}" width="4" height="26" rx="2" style="fill:${colour};stroke:none"/>` : ""}
       <text x="${x + 12}" y="${y + 17}">${esc(trunc(title, Math.floor((w - 28 - String(sub || "").length * 7) / 7.2)))}</text><title>${esc(title)}</title>${sub ? `<text class="sub" x="${x + w - 8}" y="${y + 17}" text-anchor="end">${esc(sub)}</text>` : ""}</g>`;
-    let boxes = `<text class="colh" x="${X0[0]}" y="14">Evidence (${evs.length})</text><text class="colh" x="${X0[1]}" y="14">Read as (${srcs.length})</text><text class="colh" x="${X0[2]}" y="14">Findings (${fs.length})</text>`;
+    let boxes = `<text class="colh" x="${X0[0]}" y="14">Evidence (${evs.filter(e => IDX.ev.get(e)).length})</text><text class="colh" x="${X0[1]}" y="14">Read as (${srcs.length})</text><text class="colh" x="${X0[2]}" y="14">Findings (${fs.length})</text>`;
     evs.forEach(e => { const ev = IDX.ev.get(e); boxes += box("e:" + e, X0[0], Wc[0], pos["e:" + e], ev ? `${e}  ${ev.label}` : "not tied to one evidence item", ev ? ev.kind : "", ev ? "evidence:" + e : null, ev ? "var(--evid)" : "var(--faint)"); });
     srcs.forEach(s => { const n = T.filter(t => t[1] === s).length; boxes += box("s:" + s, X0[1], Wc[1], pos["s:" + s], s, String(n), null, "var(--teal)"); });
     fs.forEach(f => { const x = IDX.f.get(f); boxes += box("f:" + f, X0[2], Wc[2], pos["f:" + f], `${f}  ${x.title}`, x.severity, "finding:" + f, `var(--sev-${x.severity})`); });
@@ -1059,7 +1059,7 @@ VIEWS.custody = {
 /* ============================================================ help, keys, boot */
 $("#helpbody").innerHTML = `<p>The Explorer is a read-only picture of the case, built from <code class="mono">case.db</code> at ${esc(fmt(D.case.generated))} UTC. Nothing here changes the case; run <code>mihx01 explore</code> again after new analysis.</p>
   <table><tr><td><b>Overview</b></td><td>Counts, severity, when things happened, integrity of each evidence item.</td></tr>
-  <tr><td><b>Findings graph</b></td><td>Findings (circles, coloured by severity) and what supports them: evidence (gold squares), timeline events, indicators (diamonds), files. Click a node or a line.</td></tr>
+  <tr><td><b>Findings graph</b></td><td>Findings (circles, coloured by severity) and what supports them: evidence (blue squares), timeline events, indicators (diamonds), files. Click a node or a line.</td></tr>
   <tr><td><b>Timeline</b></td><td>Every event on one UTC clock, one lane per artifact. Rings mark events a finding cites.</td></tr>
   <tr><td><b>Investigation path</b></td><td>Findings in the order the events behind them happened.</td></tr>
   <tr><td><b>Evidence map</b></td><td>Evidence → what was read from it → findings.</td></tr>

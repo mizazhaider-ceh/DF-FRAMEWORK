@@ -46,11 +46,13 @@ def collect(case: Case) -> dict:
     commands = [dict(r) for r in case.db.execute("SELECT * FROM commands ORDER BY id")]
     custody = case.verify_custody()
     custody_n = case.db.execute("SELECT COUNT(*) FROM custody").fetchone()[0]
+    custody_log = [dict(r) for r in case.db.execute("SELECT seq, ts_utc, actor, action, evidence_id, entry_hash "
+                                                    "FROM custody ORDER BY seq")]
     highlights = [dict(r) for r in case.db.execute(
         "SELECT * FROM events WHERE artifact NOT IN ('filesystem', 'mft') OR action LIKE '%deleted%' "
         "ORDER BY ts_utc LIMIT 400")]
     return {"meta": meta, "evidence": evidence, "findings": findings, "commands": commands,
-            "custody_problems": custody, "custody_entries": custody_n, "timeline": summary(case),
+            "custody_problems": custody, "custody_entries": custody_n, "custody_log": custody_log, "timeline": summary(case),
             "highlights": highlights, "limitations": case.limitations(), "generated": iso(now_utc()),
             "has_explorer": True}
 
@@ -137,9 +139,9 @@ CSS = ("header.top{display:flex;align-items:center;gap:20px;margin-bottom:8px}"
        "header.top .crest{height:84px;width:auto;background:#0d0f12;border-radius:10px;padding:6px}"
        "header.top .sp{flex:1}") + """
 :root,[data-theme=dark]{--bg:#111216;--panel:#17191E;--panel2:#1E2026;--ink:#ECEDEF;--mute:#9A9FAB;--line:#2C2F37;
---accent:#FF7A35;--crit:#FF3D57;--high:#FF7A35;--med:#FFC24B;--low:#C9CCD3;--info:#8E94A3;color-scheme:dark}
+--accent:#FF7A35;--crit:#FF3D57;--high:#FF7A35;--med:#FFC24B;--low:#C9CCD3;--info:#8E94A3;--good:#3EE88A;color-scheme:dark}
 [data-theme=light]{--bg:#ECEEF2;--panel:#FFFFFF;--panel2:#F6F7F9;--ink:#15171C;--mute:#555B67;--line:#D9DCE2;
---accent:#C2410C;--crit:#C81E3A;--high:#C2410C;--med:#A16207;--low:#4B5563;--info:#6B7280;color-scheme:light}
+--accent:#C2410C;--crit:#C81E3A;--high:#C2410C;--med:#A16207;--low:#4B5563;--info:#6B7280;--good:#0F7A3A;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
 .tools{display:flex;gap:8px;align-items:center}
@@ -150,14 +152,22 @@ h1{font-size:28px;margin:0 0 4px}h2{margin:40px 0 12px;font-size:20px;border-bot
 .mute{color:var(--mute)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.card b{display:block;font-size:24px}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel)}th,td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
-th{position:sticky;top:0;background:var(--panel)}code{font:12px ui-monospace,Consolas,monospace;word-break:break-all}
+th{position:sticky;top:0;background:var(--panel)}code{font:12px ui-monospace,Consolas,monospace;word-break:break-all}.t{white-space:nowrap}#tl td:nth-child(n+4){overflow-wrap:anywhere}.t code{word-break:normal}
 .f{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:8px;padding:12px 16px;margin:12px 0}
 .f.critical{border-left-color:var(--crit)}.f.high{border-left-color:var(--high)}.f.medium{border-left-color:var(--med)}.f.low{border-left-color:var(--low)}
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid currentColor;margin-right:6px;text-transform:uppercase}
 .critical .badge.s{color:var(--crit)}.high .badge.s{color:var(--high)}.medium .badge.s{color:var(--med)}.low .badge.s{color:var(--low)}
-.ok{color:var(--low);font-weight:600}.bad{color:var(--crit);font-weight:600}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--crit);font-weight:600}
 .scroll{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 input{width:100%;padding:8px 10px;margin:8px 0;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+nav.toc{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px;margin:0 -8px;padding:8px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc a{padding:5px 12px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink)}
+section{scroll-margin-top:56px}section>h2:first-child{margin-top:32px}.lead{color:var(--mute);margin:-4px 0 12px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:4px 0 8px}.bar i{display:block}
+.key span{margin-right:16px;white-space:nowrap}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+section{overflow-x:auto}@media(max-width:700px){header.top{flex-wrap:wrap}}
+@media print{nav.toc,.tools,#q{display:none}.scroll{max-height:none;overflow:visible}.f{break-inside:avoid}}
 footer{margin-top:48px;color:var(--mute);font-size:13px}
 """
 
@@ -170,6 +180,11 @@ def _logo_img() -> str:
     return f"<img class='crest' alt='MIHx01' src='data:image/png;base64,{b64}'>"
 
 
+def _short(ts) -> str:
+    """2026-03-14T09:15:00.200000+00:00 -> 2026-03-14 09:15:00 (the full value stays in the cell's tooltip)."""
+    return str(ts or "")[:19].replace("T", " ")
+
+
 def to_html(d: dict) -> str:
     e = html.escape
     m = d["meta"]
@@ -180,7 +195,7 @@ def to_html(d: dict) -> str:
     parts = [f"<!DOCTYPE html><html lang='en' data-theme='dark'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
              f"<title>{e(m.get('name', 'Case'))}: Forensic Report</title><style>{CSS}</style></head><body><main>",
              f"<header class='top'>{_logo_img()}<div><h1>{e(m.get('name', 'Case'))}</h1><div class='mute'>Forensic report · investigator <b>{e(m.get('investigator', ''))}</b> · "
-             f"generated {e(d['generated'])} · all times UTC</div></div><div class='sp'></div>"
+             f"generated {e(_short(d['generated']))} · all times UTC</div></div><div class='sp'></div>"
              f"<div class='tools'>{explorer_link}"
              f"<button class='btn' id='theme' onclick='tt()' title='Switch between dark and light'>◐ Theme</button></div></header>"]
     if m.get("description"):
@@ -192,8 +207,18 @@ def to_html(d: dict) -> str:
                  f"<div class='card'><span class='mute'>Timeline events</span><b>{d['timeline']['events']:,}</b></div>"
                  f"<div class='card'><span class='mute'>Custody chain</span><b class='{'ok' if cust_ok else 'bad'}'>"
                  f"{'Intact' if cust_ok else 'BROKEN'}</b><span class='mute'>{d['custody_entries']} entries</span></div></div>")
+    colour = {"critical": "crit", "high": "high", "medium": "med", "low": "low", "info": "info"}
+    present = [(s, n) for s, n in sev_counts.items() if n]
+    if present:
+        parts.append("<div class='bar'>" + "".join(f"<i style='flex:{n};background:var(--{colour[s]})'></i>" for s, n in present)
+                     + "</div><div class='key mute'>" + "".join(
+                         f"<span><i style='background:var(--{colour[s]})'></i>{n} {s}</span>" for s, n in present) + "</div>")
+    parts.append("<nav class='toc' aria-label='Report sections'>" + "".join(
+        f"<a href='#{i}'>{t}</a>" for i, t in (("evidence", "Evidence"), ("findings", "Findings"), ("timeline", "Timeline"),
+                                               ("limitations", "Limitations"), ("custody", "Chain of custody"),
+                                               ("commands", "Commands"))) + "</nav>")
 
-    parts.append("<h2>Evidence register</h2><table><tr><th>ID</th><th>Item</th><th>Kind</th><th>Size</th><th>Hashes at intake</th><th>Integrity</th></tr>")
+    parts.append("<section id='evidence'><h2>Evidence register</h2><p class='lead'>What was examined, and whether it still matches its original hashes.</p><table><tr><th>ID</th><th>Item</th><th>Kind</th><th>Size</th><th>Hashes at intake</th><th>Integrity</th></tr>")
     for ev in d["evidence"]:
         hs = "<br>".join(f"{a.upper()} <code>{e(v)}</code>" for a, v in sorted(ev["hashes"].items()))
         status = ev["verify"]
@@ -201,9 +226,11 @@ def to_html(d: dict) -> str:
         extra = " · matches supplied hash" if ev["expected"] else ""
         parts.append(f"<tr><td>{e(ev['id'])}</td><td>{e(ev['label'])}<br><code>{e(ev['path'])}</code></td><td>{e(ev['kind'])}</td>"
                      f"<td>{ev['size']:,}</td><td>{hs}</td><td class='{cls}'>{e(status)}{e(extra)}</td></tr>")
-    parts.append("</table>")
+    parts.append("</table></section>")
 
-    parts.append("<h2>Findings</h2>")
+    parts.append("<section id='findings'><h2>Findings</h2><p class='lead'>Most severe first. Open <i>Supporting artifacts</i> to see the proof.</p>")
+    if not d["findings"]:
+        parts.append("<p class='mute'>No findings recorded.</p>")
     for f in d["findings"]:
         links = "".join(f"<li>{e(ln['kind'])}: <code>{e(ln['ref'])}</code>{' (' + e(ln['source']) + ')' if ln['source'] else ''}"
                         f"{': ' + e(ln['note']) if ln['note'] else ''}</li>" for ln in f["links"][:25])
@@ -215,24 +242,34 @@ def to_html(d: dict) -> str:
                      f"<h3 style='margin:8px 0'>{e(f['id'])} · {e(f['title'])}</h3>{warn}<p>{e(f['description'] or '')}</p>"
                      f"{'<details><summary>Supporting artifacts</summary><ul>' + links + more + '</ul></details>' if links else ''}</div>")
 
-    parts.append("<h2>Timeline highlights</h2><p class='mute'>Non-filesystem events and deletions. Full timeline: exports/timeline.csv</p>"
-                 "<input id='q' placeholder='Filter the timeline...' oninput='flt()'><div class='scroll'><table id='tl'>"
+    parts.append("</section><section id='timeline'><h2>Timeline highlights</h2><p class='lead'>Non-filesystem events and deletions. Full timeline: exports/timeline.csv</p>"
+                 "<input id='q' aria-label='Filter the timeline' placeholder='Filter the timeline: a user, file or address' oninput='flt()'><div class='scroll'><table id='tl'>"
                  "<tr><th>Time (UTC)</th><th>Artifact</th><th>Action</th><th>Subject</th><th>Detail</th></tr>")
     for ev in d["highlights"]:
-        parts.append(f"<tr><td><code>{e(ev['ts_utc'])}</code></td><td>{e(ev['artifact'])}</td><td>{e(ev['action'])}</td>"
+        parts.append(f"<tr><td class='t'><code title='{e(ev['ts_utc'])}'>{e(_short(ev['ts_utc']))}</code></td><td>{e(ev['artifact'])}</td><td>{e(ev['action'])}</td>"
                      f"<td>{e(str(ev['subject'] or ''))}</td><td>{e(str(ev['detail'] or ''))[:200]}</td></tr>")
-    parts.append("</table></div>")
+    parts.append("</table></div></section>")
 
-    parts.append("<h2>Limitations</h2><ol>" + "".join(f"<li>{e(t)}</li>" for t in d["limitations"]) + "</ol>"
-                 if d["limitations"] else "<h2>Limitations</h2><p class='bad'>None recorded. State what was not examined.</p>")
+    parts.append("<section id='limitations'><h2>Limitations</h2><p class='lead'>What was not examined, or could not be.</p><ol>" + "".join(f"<li>{e(t)}</li>" for t in d["limitations"]) + "</ol></section>"
+                 if d["limitations"] else "<section id='limitations'><h2>Limitations</h2><p class='bad'>None recorded. State what was not examined.</p></section>")
+    parts.append("<section id='custody'><h2>Chain of custody</h2>")
     if d["custody_problems"]:
-        parts.append("<h2>Custody chain problems</h2><ul>" + "".join(f"<li class='bad'>{e(p)}</li>" for p in d["custody_problems"]) + "</ul>")
+        parts.append("<p class='bad'>The chain is broken:</p><ul>" + "".join(f"<li class='bad'>{e(p)}</li>" for p in d["custody_problems"]) + "</ul>")
+    else:
+        parts.append(f"<p class='ok'>Intact: all {d['custody_entries']} entries link to the one before.</p>")
+    parts.append("<div class='scroll'><table><tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Evidence</th><th>Entry hash</th></tr>")
+    for c in d["custody_log"]:
+        parts.append(f"<tr><td>{c['seq']}</td><td class='t'><code title='{e(c['ts_utc'])}'>{e(_short(c['ts_utc']))}</code></td><td>{e(c['actor'] or '')}</td><td>{e(c['action'])}</td>"
+                     f"<td>{e(c['evidence_id'] or '')}</td><td><code title='{e(c['entry_hash'])}'>{e(c['entry_hash'][:16])}</code></td></tr>")
+    parts.append("</table></div></section>")
 
-    parts.append("<h2>Appendix: commands executed</h2><div class='scroll'><table><tr><th>#</th><th>Started (UTC)</th><th>Command</th><th>Exit</th><th>Output SHA-256</th></tr>")
+    parts.append("<section id='commands'><h2>Appendix: commands executed</h2><p class='lead'>Every external tool that ran, so the work can be repeated.</p><div class='scroll'><table><tr><th>#</th><th>Started (UTC)</th><th>Command</th><th>Exit</th><th>Output SHA-256</th></tr>")
     for c in d["commands"]:
-        parts.append(f"<tr><td>{c['id']}</td><td><code>{e(c['started_utc'])}</code></td><td><code>{e(' '.join(json.loads(c['argv'])))}</code></td>"
+        parts.append(f"<tr><td>{c['id']}</td><td class='t'><code>{e(_short(c['started_utc']))}</code></td><td><code>{e(' '.join(json.loads(c['argv'])))}</code></td>"
                      f"<td>{'' if c['exit_code'] is None else c['exit_code']}</td><td><code>{e((c['stdout_sha256'] or '')[:16])}</code></td></tr>")
-    parts.append("</table></div>")
+    if not d["commands"]:
+        parts.append("<tr><td colspan='5' class='mute'>None.</td></tr>")
+    parts.append("</table></div></section>")
     parts.append(f"<footer>Generated by MIHx01 DF v{__version__} · built by {e(AUTHOR)}</footer></main>"
                  "<script>function flt(){const q=document.getElementById('q').value.toLowerCase();"
                  "for(const r of document.querySelectorAll('#tl tr:not(:first-child)'))r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'}"
